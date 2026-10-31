@@ -19,6 +19,16 @@ int yyline = 1;
    return INT; 
 }
 "+" { return PLUS; }
+"-" { return MINUS;}
+"*" { return MULT;}
+"/" { return DIV;} //divisão
+"%" { return DIVR;} //resto da divisão
+"="  {return EQUAL;}
+"<>" {return NEQUAL;}
+">"  {return GRATER;}
+"<"  {return MINOR;}
+">=" {return GRETERN;}
+"<=" {return MINORN;}
 .  { yyerror("unexpected character"); }
 %%
 
