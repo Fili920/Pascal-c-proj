@@ -2,9 +2,50 @@
 %token 
   INT  
   PLUS
+  MINUS
+  MULT
+  DIVIDE
+  DIV
+  MOD
+  LPAREN
+  RPAREN
+  COMMA
+  SEMICOLON
+  COLON
+  DOT
+  EQUAL
+  NEQUAL
+  GREATER
+  MINOR
+  GREATERN
+  MINORN
+  AND
+  OR
+  NOT
+  STRINGS
+  ID
+  READ
+  WRITE
+  ENDPROG
+  BEGINPROG
+  IF
+  THEN
+  ELSE
+  WHILE
+  DO
+  ATRI
+
 
 // Operator associativity & precedence
-%left PLUS
+%left OR
+%left AND
+%right NOT
+%left EQUAL NEQUAL GREATER MINOR GREATERN MINORN
+%left PLUS MINUS
+%left MULT DIVIDE DIV MOD
+
+%nonassoc EQUAL NEQUAL GREATER MINOR GREATERN MINORN
+%nonassoc THEN ELSE
 
 // Root-level grammar symbol
 %start program;
@@ -12,10 +53,13 @@
 // Types/values in association to grammar symbols.
 %union {
   int intValue;
+  char* stringValue;
   Expr* exprValue; 
 }
 
 %type <intValue> INT
+%type <stringValue> STRINGS
+%type <stringValue> ID
 %type <exprValue> expr
 
 // Use "%code requires" to make declarations go
@@ -34,7 +78,7 @@ extern Expr* root;
 }
 
 %%
-program: expr { root = $1; }
+program: BEGINPROG expr ENDPROG { root = $2; }
 
 expr: 
   INT { 
@@ -44,6 +88,63 @@ expr:
   expr PLUS expr { 
     $$ = ast_operation(PLUS, $1, $3); 
   } 
+  |
+  expr MINUS expr { 
+    $$ = ast_operation(MINUS, $1, $3); 
+  }
+  |
+  expr DIVIDE expr { 
+    $$ = ast_operation(DIVIDE, $1, $3); 
+  }
+  |
+  expr MULT expr { 
+    $$ = ast_operation(MULT, $1, $3); 
+  }
+  |
+  expr DIV expr { 
+    $$ = ast_operation(DIV, $1, $3); 
+  }
+  |
+  expr MOD expr { 
+    $$ = ast_operation(MOD, $1, $3); 
+  }
+  |
+  expr EQUAL expr { 
+    $$ = ast_operation(EQUAL, $1, $3); 
+  }
+  |
+  expr NEQUAL expr { 
+    $$ = ast_operation(NEQUAL, $1, $3); 
+  }
+  |
+  expr GREATER expr { 
+    $$ = ast_operation(GREATER, $1, $3); 
+  }
+  |
+  expr MINOR expr { 
+    $$ = ast_operation(MINOR, $1, $3); 
+  }
+  |
+  expr GREATERN expr { 
+    $$ = ast_operation(GREATERN, $1, $3); 
+  }
+  |
+  expr MINORN expr { 
+    $$ = ast_operation(MINORN, $1, $3); 
+  }
+  |
+  expr AND expr { 
+    $$ = ast_operation(AND, $1, $3); 
+  }
+  |
+  expr OR expr { 
+    $$ = ast_operation(OR, $1, $3); 
+  }
+  |
+  NOT expr { 
+    $$ = ast_operation(NOT, $1, $2); 
+  }
+
   ;
 %%
 
