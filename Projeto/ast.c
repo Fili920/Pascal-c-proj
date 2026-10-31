@@ -95,7 +95,7 @@ int eval(Expr* expr) {
       case PLUS:
         result = vLeft + vRight;
         break;
-      // TODO Other cases here ...
+      // Other cases here ...
       default: yyerror("Unknown operator!");
     }
   }
