@@ -34,18 +34,21 @@
   WHILE
   DO
   ATRI
-
+  BOOL
 
 // Operator associativity & precedence
+%right UMINUS
 %left OR
 %left AND
 %right NOT
-%left EQUAL NEQUAL GREATER MINOR GREATERN MINORN
+%nonassoc EQUAL NEQUAL GREATER MINOR GREATERN MINORN
 %left PLUS MINUS
 %left MULT DIVIDE DIV MOD
 
-%nonassoc EQUAL NEQUAL GREATER MINOR GREATERN MINORN
-%nonassoc THEN ELSE
+
+
+%nonassoc THEN
+%nonassoc ELSE
 
 // Root-level grammar symbol
 %start program;
@@ -58,7 +61,9 @@
 }
 
 %type <intValue> INT
+
 %type <stringValue> STRINGS
+%type <intValue> BOOL
 %type <stringValue> ID
 %type <exprValue> expr
 
@@ -142,9 +147,22 @@ expr:
   }
   |
   NOT expr { 
-    $$ = ast_operation(NOT, $1, $2); 
+    $$ = ast_operation(NOT,$2,NULL); 
   }
-
+  |
+  ID {$$ = $1};
+  |
+  LPAREN expr RPAREN{
+    $$ = $2;
+  }
+  |
+  MINUS expr %prec UMINUS{
+    $$ = ast_operation(MINUS,$2,NULL);
+  } 
+  |
+  BOOL expr{
+    $$ = ast_operation(BOOL,$2,NULL);
+  }
   ;
 %%
 

@@ -49,7 +49,10 @@ int yyline = 1;
 "write" {return WRITE;}
 
 "div" { return DIV;} 
-"mod" { return MOD;} 
+"mod" { return MOD;}
+
+"true" { yylval.intValue = 1; return BOOL;}
+"false" { yylval.intValue = 0; return BOOL;}
 
 [0-9]+ { 
    yylval.intValue = atoi(yytext);
