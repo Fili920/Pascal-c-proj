@@ -37,14 +37,14 @@
   BOOL
 
 // Operator associativity & precedence
-%right UMINUS
+
 %left OR
 %left AND
 %right NOT
 %nonassoc EQUAL NEQUAL GREATER MINOR GREATERN MINORN
 %left PLUS MINUS
 %left MULT DIVIDE DIV MOD
-
+%right UMINUS
 
 
 %nonassoc THEN
@@ -58,6 +58,7 @@
   int intValue;
   char* stringValue;
   Expr* exprValue; 
+  Cmd* cmdValue;
 }
 
 %type <intValue> INT
@@ -66,6 +67,7 @@
 %type <intValue> BOOL
 %type <stringValue> ID
 %type <exprValue> expr
+%type <cmdValue cmd
 
 // Use "%code requires" to make declarations go
 // into both parser.c and parser.h
@@ -79,12 +81,13 @@ extern int yyline;
 extern char* yytext;
 extern FILE* yyin;
 extern void yyerror(const char* msg);
-extern Expr* root;
+extern Cmd* root;
 }
 
 %%
-program: BEGINPROG expr ENDPROG { root = $2; }
-
+program: BEGINPROG cmd ENDPROG { root = $2; }
+cmd:
+  ID ATRI 
 expr: 
   INT { 
     $$ = ast_integer($1); 
@@ -150,7 +153,7 @@ expr:
     $$ = ast_operation(NOT,$2,NULL); 
   }
   |
-  ID {$$ = $1};
+  ID {$$ = ast_variable($1);}
   |
   LPAREN expr RPAREN{
     $$ = $2;
@@ -160,8 +163,8 @@ expr:
     $$ = ast_operation(MINUS,$2,NULL);
   } 
   |
-  BOOL expr{
-    $$ = ast_operation(BOOL,$2,NULL);
+  BOOL {
+    $$ = ast_boolean($1);
   }
   ;
 %%
