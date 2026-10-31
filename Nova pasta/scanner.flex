@@ -18,6 +18,12 @@ int yyline = 1;
    yylval.intValue = atoi(yytext);
    return INT; 
 }
+
+"and then"  { return AND_THEN;}
+"or else"   { return OR_ELSE;}
+"and"       { return AND;}
+"or"        { return OR;}
+"not"       { return NOT;}
 "+" { return PLUS; }
 "-" { return MINUS;}
 "*" { return MULT;}
