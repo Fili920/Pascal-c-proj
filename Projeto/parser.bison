@@ -67,7 +67,7 @@
 %type <intValue> BOOL
 %type <stringValue> ID
 %type <exprValue> expr
-%type <cmdValue cmd
+%type <cmdValue> cmd
 
 // Use "%code requires" to make declarations go
 // into both parser.c and parser.h
