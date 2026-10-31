@@ -20,34 +20,4 @@ Expr* ast_operation
   return node;
 }
 
-void ast_print_tree(Expr* node, int level, char* prefix) {
-    if (node == NULL)
-        return;
 
-    // Imprimir indentação
-    for (int i = 0; i < level; i++)
-        printf("    ");
-
-    printf("%s", prefix);
-
-    if (node->kind == E_INTEGER) {
-        printf("INTEGER (%d)\n", node->attr.value);
-    }
-
-    else if (node->kind == E_OPERATION) {
-        char op;
-
-        switch (node->attr.op.operator) {
-            case '+': op = '+'; break;
-            case '-': op = '-'; break;
-            case '*': op = '*'; break;
-            case '/': op = '/'; break;
-            default: op = '?'; break;
-        }
-
-        printf("OPERATOR (%c)\n", op);
-
-        ast_print_tree(node->attr.op.left, level + 1, "|-- LEFT: ");
-        ast_print_tree(node->attr.op.right, level + 1, "|-- RIGHT: ");
-    }
-}
