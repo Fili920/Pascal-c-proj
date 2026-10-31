@@ -68,6 +68,10 @@
 %type <stringValue> ID
 %type <exprValue> expr
 %type <cmdValue> cmd
+%type <cmdValue> block
+%type <cmdValue> cmd_list
+%type <cmdValue> write_args
+%type <exprValue> arg
 
 // Use "%code requires" to make declarations go
 // into both parser.c and parser.h
@@ -85,11 +89,80 @@ extern Cmd* root;
 }
 
 %%
-program: BEGINPROG cmd ENDPROG { root = $2; }
+program: block DOT { root = $1;}
+
+block: 
+  BEGINPROG cmd_list SEMICOLON ENDPROG{
+    $$ = $2;
+  }
+  |
+  BEGINPROG cmd_list ENDPROG{
+    $$ = $2;
+  }
+  |
+  BEGINPROG ENDPROG{
+    $$ = ast_block(NULL,0);
+  }
+
+cmd_list:
+  cmd {
+    $$ = ast_block_add(ast_block(NULL,0),$1);
+  }
+  |
+  cmd_list SEMICOLON cmd {
+    $$ = ast_block_add($1,$3);
+  }
+
+
+
 cmd:
   ID ATRI expr {
-    $$ = ast_assign()
+    $$ = ast_assign($1,$3);
   }
+  |
+  IF expr THEN cmd{
+    $$ = ast_if($2,$4,NULL);
+  }
+  |
+  IF expr THEN cmd ELSE cmd{
+    $$ = ast_if($2,$4,$6);
+  }
+  |
+  WHILE expr DO cmd{
+    $$ = ast_while($2,$4);
+  }
+  |
+  READ LPAREN ID RPAREN{
+    $$ = ast_read($3);
+  }
+  |
+  WRITE LPAREN write_args RPAREN{
+    $$ = $3;
+  }
+  |
+  block{
+    $$ = $1;
+  }
+
+write_args: 
+  arg{
+    $$ = ast_write_add(ast_write(NULL, 0), $1);
+  }
+  |
+  write_args COMMA arg{
+    $$ = ast_write_add($1, $3);
+  }
+
+
+arg: 
+  expr{
+    $$ = $1;
+  }
+  |
+  STRINGS {
+    $$ = ast_string($1);
+  }
+
 expr: 
   INT { 
     $$ = ast_integer($1); 
