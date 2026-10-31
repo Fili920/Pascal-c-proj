@@ -84,4 +84,7 @@ Cmd* ast_write_add(Cmd* write_cmd, Expr* expr);
 Cmd* ast_read(char* var);
 
 
+// Prints the abstract syntax tree rooted at 'root' (see implementation in ast_print.c)
+void print_ast(Expr* root);
+
 #endif
