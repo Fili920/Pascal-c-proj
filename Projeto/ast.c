@@ -5,7 +5,6 @@
 #include "ast.h" // AST header
 #include "parser.h" // for operator tokens (PLUS, ...), yyparse, yyin, yyerror
  
-Expr* root = 0;
 
 Expr* ast_integer(int v) {
   Expr* node = (Expr*) malloc(sizeof(Expr));
@@ -68,13 +67,13 @@ static void print_ast_rec(Expr* e, const char* prefix, int is_last) {
 }
  
 /* Prints the abstract syntax tree rooted at 'root'. */
-void print_ast(Expr* root) {
+void print_ast(Cmd* root) {
   print_label(root);
   printf("\n");
  
   if (root != 0 && root->kind == E_OPERATION) {
-    print_ast_rec(root->attr.op.left,  "", 0);
-    print_ast_rec(root->attr.op.right, "", 1);
+    print_ast_rec(root->attr  "", 0);
+    print_ast_rec(root->attr, "", 1);
   }
 }
  

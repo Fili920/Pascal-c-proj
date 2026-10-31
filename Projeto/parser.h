@@ -1,4 +1,3 @@
-#pragma once
 /* A Bison parser, made by GNU Bison 3.8.2.  */
 
 /* Bison interface for Yacc-like parsers in C
@@ -46,7 +45,7 @@
 extern int yydebug;
 #endif
 /* "%code requires" blocks.  */
-#line 23 "parser.bison"
+#line 78 "parser.bison"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,7 +56,7 @@ extern int yyline;
 extern char* yytext;
 extern FILE* yyin;
 extern void yyerror(const char* msg);
-extern Expr* root;
+extern Cmd* root;
 
 #line 62 "parser.h"
 
@@ -71,7 +70,41 @@ extern Expr* root;
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
     INT = 258,                     /* INT  */
-    PLUS = 259                     /* PLUS  */
+    PLUS = 259,                    /* PLUS  */
+    MINUS = 260,                   /* MINUS  */
+    MULT = 261,                    /* MULT  */
+    DIVIDE = 262,                  /* DIVIDE  */
+    DIV = 263,                     /* DIV  */
+    MOD = 264,                     /* MOD  */
+    LPAREN = 265,                  /* LPAREN  */
+    RPAREN = 266,                  /* RPAREN  */
+    COMMA = 267,                   /* COMMA  */
+    SEMICOLON = 268,               /* SEMICOLON  */
+    COLON = 269,                   /* COLON  */
+    DOT = 270,                     /* DOT  */
+    EQUAL = 271,                   /* EQUAL  */
+    NEQUAL = 272,                  /* NEQUAL  */
+    GREATER = 273,                 /* GREATER  */
+    MINOR = 274,                   /* MINOR  */
+    GREATERN = 275,                /* GREATERN  */
+    MINORN = 276,                  /* MINORN  */
+    AND = 277,                     /* AND  */
+    OR = 278,                      /* OR  */
+    NOT = 279,                     /* NOT  */
+    STRINGS = 280,                 /* STRINGS  */
+    ID = 281,                      /* ID  */
+    READ = 282,                    /* READ  */
+    WRITE = 283,                   /* WRITE  */
+    ENDPROG = 284,                 /* ENDPROG  */
+    BEGINPROG = 285,               /* BEGINPROG  */
+    IF = 286,                      /* IF  */
+    THEN = 287,                    /* THEN  */
+    ELSE = 288,                    /* ELSE  */
+    WHILE = 289,                   /* WHILE  */
+    DO = 290,                      /* DO  */
+    ATRI = 291,                    /* ATRI  */
+    BOOL = 292,                    /* BOOL  */
+    UMINUS = 293                   /* UMINUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -80,12 +113,14 @@ extern Expr* root;
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
 union YYSTYPE
 {
-#line 13 "parser.bison"
+#line 57 "parser.bison"
 
   int intValue;
+  char* stringValue;
   Expr* exprValue; 
+  Cmd* cmdValue;
 
-#line 88 "parser.h"
+#line 124 "parser.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
