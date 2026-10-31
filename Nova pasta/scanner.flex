@@ -11,7 +11,7 @@ int yyline = 1;
 
 %%
 [ \t]+ {  }
-#.*\n { yyline++; }
+
 \n { yyline++; }
 
 \-?[0-9]+ { 
@@ -58,6 +58,9 @@ int yyline = 1;
 "EOF"{return END_OF_FILE;}
 
 // strings
+strings  a[a-z]*
+%%
+strings  {sscanf(yytext, "%s", &yyltext.ival);return STRINGS;}
 
 // partesis e virgulas 
 "(" {return LPAREN;}
@@ -66,6 +69,9 @@ int yyline = 1;
 "}" {return RBRACE;}
 "," {return COMMA;}
 ";" {return SEMICOLON;}
+
+//coments
+\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]* { yyline++; }
 .  { yyerror("unexpected character"); }
 %%
 
