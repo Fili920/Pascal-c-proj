@@ -87,7 +87,9 @@ extern Cmd* root;
 %%
 program: BEGINPROG cmd ENDPROG { root = $2; }
 cmd:
-  ID ATRI 
+  ID ATRI expr {
+    $$ = ast_assign()
+  }
 expr: 
   INT { 
     $$ = ast_integer($1); 
