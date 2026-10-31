@@ -25,4 +25,7 @@ typedef struct _Expr Expr; // Convenience typedef
 Expr* ast_integer(int v);
 Expr* ast_operation(int operator, Expr* left, Expr* right);
 
+// Prints the abstract syntax tree rooted at 'root' (see implementation in ast_print.c)
+void print_ast(Expr* root);
+
 #endif
