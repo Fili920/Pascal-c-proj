@@ -35,6 +35,9 @@ int yyline = 1;
 "<"  {return MINOR;}
 ">=" {return GREATERN;}
 "<=" {return MINORN;}
+
+"if" {return IF;}
+"then"{return THEN;}
 .  { yyerror("unexpected character"); }
 %%
 
