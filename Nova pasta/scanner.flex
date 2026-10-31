@@ -2,76 +2,87 @@
 // HEADERS
 #include <stdlib.h>
 #include "parser.h"
+#include <string.h>
 
 // variables maintained by the lexical analyser
 int yyline = 1;
 %}
 
 %option noyywrap
+%option caseless
+%x COMMENT_BRACE
+%x COMMENT_PAREN
 
 %%
-[ \t]+ {  }
-
+[ \t\r]+ {  }
 \n { yyline++; }
 
-\-?[0-9]+ { 
+
+"{"                      { BEGIN(COMMENT_BRACE); }
+<COMMENT_BRACE>"}"       { BEGIN(INITIAL); }
+<COMMENT_BRACE>\n        { yyline++; }
+<COMMENT_BRACE>[^}\n]+   { }
+<COMMENT_BRACE><<EOF>>   { yyerror("unterminated comment"); return 0; }
+
+"(*"                     { BEGIN(COMMENT_PAREN); }
+<COMMENT_PAREN>"*)"      { BEGIN(INITIAL); }
+<COMMENT_PAREN>\n        { yyline++; }
+<COMMENT_PAREN>[^*\n]+   { }
+<COMMENT_PAREN>"*"       { }
+<COMMENT_PAREN><<EOF>>   { yyerror("unterminated comment"); return 0; }
+
+
+"and" { return AND;}
+"or" { return OR;}
+"not" { return NOT;}
+
+"if" {return IF;}
+"then" {return THEN;}
+"else" {return ELSE;}
+"while" {return WHILE;}
+"do" {return DO;}
+
+"begin" {return BEGINPROG;}
+"end" {return ENDPROG;}
+
+"read" {return READ;}
+"write" {return WRITE;}
+
+"div" { return DIV;} 
+"mod" { return MOD;} 
+
+[0-9]+ { 
    yylval.intValue = atoi(yytext);
    return INT; 
 }
-// operações logicas 
 
-"and then"  { return AND_THEN;}
-"or else"   { return OR_ELSE;}
-"and"       { return AND;}
-"or"        { return OR;}
-"not"       { return NOT;}
+[a-zA-Z][_a-zA-Z0-9]* {
+   yylval.stringValue = strdup(yytext);
+   return ID; 
+}
 
-//operacoes aritemeticas 
-":="{retrun ATRI;}
+
+'[^'\n]*' {yylval.stringValue = strdup(yytext);return STRINGS;}
+
+
+"(" {return LPAREN;}
+")" {return RPAREN;}
+"," {return COMMA;}
+";" {return SEMICOLON;}
+"." {return DOT;}
+":" {return COLON;}
+"/" {return DIVIDE;}
+":=" {return ATRI;}
 "+" { return PLUS; }
 "-" { return MINUS;}
 "*" { return MULT;}
-"/" { return DIV;} //divisão
-"%" { return DIVR;} //resto da divisão
-"="  {return EQUAL;}
-"<>" {return NEQUAL;} // true quando diferentes
-">"  {return GREATER;}
-"<"  {return MINOR;}
+"=" {return EQUAL;}
+"<>" {return NEQUAL;} 
+">" {return GREATER;}
+"<" {return MINOR;}
 ">=" {return GREATERN;}
 "<=" {return MINORN;}
 
-// exprecões condicionais 
-
-"if" {return IF;}
-"then"{return THEN;}
-"while"{return WHILE;}
-
-// comeco e fim 
-
-"begin"{return BEGIN;}
-"end"{retrun END;}
-
-// ler e escrever 
-
-"read"{return READ;}
-"write"{return WRITE;}
-"EOF"{return END_OF_FILE;}
-
-// strings
-strings  a[a-z]*
-%%
-strings  {sscanf(yytext, "%s", &yyltext.ival);return STRINGS;}
-
-// partesis e virgulas 
-"(" {return LPAREN;}
-")" {retrun RPAREN;}
-"{" {return LBRACE;}
-"}" {return RBRACE;}
-"," {return COMMA;}
-";" {return SEMICOLON;}
-
-//coments
-\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]* { yyline++; }
 .  { yyerror("unexpected character"); }
 %%
 
