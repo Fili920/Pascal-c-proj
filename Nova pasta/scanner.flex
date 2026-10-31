@@ -24,10 +24,10 @@ int yyline = 1;
 "/" { return DIV;} //divisão
 "%" { return DIVR;} //resto da divisão
 "="  {return EQUAL;}
-"<>" {return NEQUAL;}
-">"  {return GRATER;}
+"<>" {return NEQUAL;} // true quando diferentes
+">"  {return GREATER;}
 "<"  {return MINOR;}
-">=" {return GRETERN;}
+">=" {return GREATERN;}
 "<=" {return MINORN;}
 .  { yyerror("unexpected character"); }
 %%
