@@ -18,12 +18,16 @@ int yyline = 1;
    yylval.intValue = atoi(yytext);
    return INT; 
 }
+// operações logicas 
 
 "and then"  { return AND_THEN;}
 "or else"   { return OR_ELSE;}
 "and"       { return AND;}
 "or"        { return OR;}
 "not"       { return NOT;}
+
+//operacoes aritemeticas 
+":="{retrun ATRI;}
 "+" { return PLUS; }
 "-" { return MINUS;}
 "*" { return MULT;}
@@ -36,8 +40,32 @@ int yyline = 1;
 ">=" {return GREATERN;}
 "<=" {return MINORN;}
 
+// exprecões condicionais 
+
 "if" {return IF;}
 "then"{return THEN;}
+"while"{return WHILE;}
+
+// comeco e fim 
+
+"begin"{return BEGIN;}
+"end"{retrun END;}
+
+// ler e escrever 
+
+"read"{return READ;}
+"write"{return WRITE;}
+"EOF"{return END_OF_FILE;}
+
+// strings
+
+// partesis e virgulas 
+"(" {return LPAREN;}
+")" {retrun RPAREN;}
+"{" {return LBRACE;}
+"}" {return RBRACE;}
+"," {return COMMA;}
+";" {return SEMICOLON;}
 .  { yyerror("unexpected character"); }
 %%
 
