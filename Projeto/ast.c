@@ -170,16 +170,16 @@ Cmd* ast_read(char* var) {
 //   }
 // }
  
-// /* Prints the abstract syntax tree rooted at 'root'. */
-// void print_ast(Expr* root) {
-//   print_label(root);
-//   printf("\n");
+/* Prints the abstract syntax tree rooted at 'root'. */
+void print_ast(Cmd* root) {
+  print_label(root);
+  printf("\n");
  
-//   if (root != 0 && root->kind == E_OPERATION) {
-//     print_ast_rec(root->attr.op.left,  "", 0);
-//     print_ast_rec(root->attr.op.right, "", 1);
-//   }
-// }
+  if (root != 0 && root->kind == E_OPERATION) {
+    print_ast_rec(root->attr  "", 0);
+    print_ast_rec(root->attr, "", 1);
+  }
+}
  
 // /* ---------- Evaluation ---------- */
  

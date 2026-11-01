@@ -45,7 +45,7 @@
 extern int yydebug;
 #endif
 /* "%code requires" blocks.  */
-#line 72 "parser.bison"
+#line 78 "parser.bison"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -56,7 +56,7 @@ extern int yyline;
 extern char* yytext;
 extern FILE* yyin;
 extern void yyerror(const char* msg);
-extern Expr* root;
+extern Cmd* root;
 
 #line 62 "parcer.h"
 
@@ -118,8 +118,9 @@ union YYSTYPE
   int intValue;
   char* stringValue;
   Expr* exprValue; 
+  Cmd* cmdValue;
 
-#line 123 "parcer.h"
+#line 124 "parcer.h"
 
 };
 typedef union YYSTYPE YYSTYPE;
