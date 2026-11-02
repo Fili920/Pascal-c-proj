@@ -36,14 +36,14 @@
   ATRI
   BOOL
 
-// Operator associativity & precedence
+// Operator associativity & precedence 
 
 %left OR
 %left AND
 %right NOT
 %nonassoc EQUAL NEQUAL GREATER MINOR GREATERN MINORN
-%left PLUS MINUS
 %left MULT DIVIDE DIV MOD
+%left PLUS MINUS
 %right UMINUS
 
 

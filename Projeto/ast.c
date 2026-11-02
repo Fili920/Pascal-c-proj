@@ -126,8 +126,12 @@ Cmd* ast_read(char* var) {
 }
 
 
+/*
+TODO add Table of symbols
+*/
 
-/* ---------- AST printing ---------- */
+
+/* -----/----- AST printing ---------- */
  
 /* Name of an operator, for printing.
    TODO: add the remaining operators (MINUS, MULT, DIV, AND, OR, ...)
@@ -135,23 +139,50 @@ Cmd* ast_read(char* var) {
 static const char* op_name(int op) {
   switch (op) {
     case PLUS: return "+";
+    case MINUS: return "-";
+    case MULT: return "*";
+    case DIVIDE: return "/";
+    case DIV: return "DIV";
+    case MOD: return "MOD";
+    case AND: return "AND";
+    case OR: return "OR";
+    case NOT: return "NOT";
+    case EQUAL: return "=";
+    case NEQUAL: return "!=";
+    case MINOR: return "<";
+    case MINORN: return "<=";
+    case GREATER: return ">";
+    case GREATERN: return ">=";
+    case ATRI: return ":=";
     default:   return "?";
   }
 }
  
 /* Prints the label of a single node (no children, no newline). */
-static void print_label(Expr* e) {
-  if (e == 0) {
-    printf("(null)");
-  } else if (e->kind == E_INTEGER) {
-    printf("INT %d", e->attr.value);
-  } else if (e->kind == E_OPERATION) {
-    printf("OP %s", op_name(e->attr.op.operator));
-  } else {
-    printf("(unknown node)");
+static void print_label_Expr(Expr *e)
+{
+  switch (e->kind) {
+    case E_INTEGER:
+      printf("%d", e->attr.value);
+      break;
+    case E_OPERATION:
+      printf("%s", op_name(e->attr.op.operator));
+      break;
+    case E_BOOLEAN:
+      printf("%s", e->attr.boolValue ? "true" : "false");
+      break;
+    case E_VARIABLE:
+      printf("%s", e->attr.varName);
+      break;
+    case E_STRING:
+      printf("\"%s\"", e->attr.strValue);
+      break;
+    default:
+      printf("(unknown node)");
   }
 }
- 
+
+staac
 /* Recursive helper.
    prefix  - indentation accumulated from the ancestors
    is_last - 1 if this node is the last child of its parent */
