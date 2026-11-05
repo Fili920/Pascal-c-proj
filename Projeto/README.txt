@@ -1,104 +1,70 @@
-============================================================
-Abstract syntax trees (ASTs)
-============================================================
+Trabalho Prático de Compiladores - Parte 1: Analisador Léxico, Sintático e Gerador de AST
 
-Summary: we will work on building ASTs for a language of 
-arithmetic expressions involving integers.
+1. Visão Geral do Projeto
 
-We will start with "programs" defined by a single expression
-made of numbers and sum (+) operations.  
+Este projeto implementa a primeira fase de um compilador para um subconjunto da linguagem de programação Pascal. É constituído pelas seguintes componentes:
 
-After parsing, the AST for a program is visited/interpreted 
-to print values for expressions.
+Análise Léxica (Scanner): Desenvolvida em Flex, é responsável por transformar os caracteres de entrada em tokens é case-insensitivity, tratar comentários multilinha ({ ... } e (* ... *)) e faz a conversão para tokens.
 
-============================================================
-1. Get started: 
+Análise Sintática (Parser): Desenvolvida em Bison, implementa regras gramaticais para validar a sintaxe da linguagem, aplicar precedências e associatividades de operadores, e resolver ambiguidades (associatividade esquerda) .
 
-a) Check the available files:
-   - Makefile : makefile to build the interpreter.
-   - scanner.flex : the lexical analyser (scanner) in flex
-   - parser.bison: the parser in bison
-   - ast.h, ast.c: AST declarations & constructor implementations
-   - interpreter.c: the interpreter routines including main
-   - example[1234].txt : example files
+Árvore de Sintaxe Abstrata (AST): Construída durante a análise sintática, (Expr e Cmd) definidas no ficheiro ast.h e instanciadas pelas funções auxiliares em ast.c.
 
-b) Compile the interpreter by typing "make" in the command line.
-   The generated executable file is called "interpreter".
+2. Subconjunto de Pascal Suportado
 
-c)  The interpreter recognises a single expression composed 
-of single integers or expressions making use
-of the '+' operator.  
+Expressões (Expr)
 
-Execute it for example1.txt and example2.txt, for instance 
-type "./interpreter example1.txt". 
+Operações Aritméticas: Adição (+), Subtracção (-), Multiplicação (*), Divisão real (/), Divisão inteira (div), Módulo (mod) e Menos unário (-).
 
-============================================================
-2. Handle binary operators '-', '*', '/', '%'.
-You'll need to:
+Operações Lógicas: and, or, not, true e false.
 
-a) Modify the parser / scanner by defining / recognising 
-a new tokens for each operator, and also operator 
-associativity and precedence.
+Expressões Booleanas: Igualdade (=), Desigualdade (<>), Maior (>), Menor (<), Maior ou Igual (>=) e Menor ou Igual (<=).
 
-b) Add new rules to the grammar for 'expr'.
+Identificadores: Inteiros, String ('...'), Variáveis (ID) e Comandos (Cmd)
 
-c) Modify the 'eval' function in 'interpreter.c'.
+Atribuições: variavel := expressao
 
-d) Test with examples that make use of the new
-operators, for instance the available 'example3.txt'.
+Condicionais: if ... then ... e if ... then ... else ...
 
-e) Define a new file printAbsTree.c and define there a C function printExpr(Expr* exp) which prints the abstract syntax tree stored in the Expr C structure exp.
+Ciclos: while ... do ...
 
-f) Change the main function to print the abstract syntax tree.
+Funções de I/O: read(var) e write(arg1, arg2, ...).
+
+Blocos de Comandos: Comandos compostos delimitados por begin ... end.
+
+3. Estrutura de Ficheiros do Projeto
+
+.
+├── scanner.flex      # Especificação Flex para a análise léxica em Pascal
+├── parser.bison      # Especificação Bison para regras sintáticas e criação de nós da AST
+├── ast.h             # Definição das estruturas da AST (Expr e Cmd) e protótotipos de funções
+├── ast.c             # Funções de alocação de memória e construtores da AST
+├── Makefile          # Ficheiro de automação de compilação
+└── README.md         # Documentação do projeto
 
 
+4. Instruções de Compilação
+Para gerar o analisador/interpretador, basta executar na raiz do projeto:
 
-============================================================
-3. Relational operators  
+make
 
-Handle boolean expressions. 
-Boolean expressions can either an integer (0 stands for false and 1 for true) 
-or 'expr <relop> expr' where <relop> is one of the 
-relational operators '==', '!=', '<', '>', <=' and '>='.
+Isto irá invocar o flex e o bison para gerar os ficheiros C necessários (scanner.c, parser.c, parser.h) e compilar todos os objetos até gerar o executável ./interpreter.
 
-The following steps are suggested:
+5. Utilização
+Para executar o programa diretamente passando um ficheiro com código Pascal como argumento:
 
-a) In ast.h: define the BoolExpr datatype and the declare the corresponding boolean expressions constructors.
+./interpreter caminho/para/programa.pas
 
-b) In asa.c: implement the new constructor functions.
+Ou redirecionando a entrada padrão (stdin):
 
-c) In scanner.flex add the new boolean operators.
+./interpreter < caminho/para/programa.pas
 
-d) In parser.bison change the grammar by:
--- adding grammar rules for boolean expressions.
--- define new type rules for boolean expressions.
+Exemplo de Entrada (programa.pas)
 
-e) In printAbsTree.c : define a function printBool(BoolExpr* b) which prints the abstract syntax tree stored in b.
-
-============================================================
-
-3. Commands
-
-Handle commands following C syntax consisting of assignments, if then and if then else conditional commands, while loops and sequences of commands c1 ; c2 where c1 and c2 are commands.
-
-The following steps are suggested:
-
-a) In ast.h: define the Cmd datatype and the declare the corresponding command constructors.
-
-b) In asa.c: implement the new constructor functions.
-
-c) In scanner.flex add the new tokens belonging to the language of commands (while, if, then, else, = , ; , { , }).
-
-d) In parser.bison change the grammar by:
--- adding grammar rules for commands.
--- define new type rules for commands.
--- define the root variable as a command.
-
-e) In printAbsTree.c : define a function printCmd(Cmd* command) which prints the abstract syntax tree stored in the structure pointed by command.
-
-f) Change the main function to print commands.
-
-
-
-
-
+begin
+  x := 10;
+  if x > 5 then
+    write('x e maior que 5', x)
+  else
+    write('x e pequeno');
+end.

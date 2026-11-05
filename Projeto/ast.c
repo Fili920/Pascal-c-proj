@@ -126,8 +126,12 @@ Cmd* ast_read(char* var) {
 }
 
 
+/*
+TODO add Table of symbols
+*/
 
-/* ---------- AST printing ---------- */
+
+/* -----/----- AST printing ---------- */
  
 /* Name of an operator, for printing.
    TODO: add the remaining operators (MINUS, MULT, DIV, AND, OR, ...)
@@ -135,74 +139,150 @@ Cmd* ast_read(char* var) {
 static const char* op_name(int op) {
   switch (op) {
     case PLUS: return "+";
+    case MINUS: return "-";
+    case MULT: return "*";
+    case DIVIDE: return "/";
+    case DIV: return "DIV";
+    case MOD: return "MOD";
+    case AND: return "AND";
+    case OR: return "OR";
+    case NOT: return "NOT";
+    case EQUAL: return "=";
+    case NEQUAL: return "!=";
+    case MINOR: return "<";
+    case MINORN: return "<=";
+    case GREATER: return ">";
+    case GREATERN: return ">=";
+    case ATRI: return ":=";
     default:   return "?";
   }
 }
  
 /* Prints the label of a single node (no children, no newline). */
-static void print_label(Expr* e) {
-  if (e == 0) {
-    printf("(null)");
-  } else if (e->kind == E_INTEGER) {
-    printf("INT %d", e->attr.value);
-  } else if (e->kind == E_OPERATION) {
-    printf("OP %s", op_name(e->attr.op.operator));
-  } else {
-    printf("(unknown node)");
+static void print_label_Expr(Expr *e)
+{
+  switch (e->kind) {
+    case E_INTEGER:
+      printf("%d", e->attr.value);
+      break;
+    case E_OPERATION:
+      printf("%s", op_name(e->attr.op.operator));
+      break;
+    case E_BOOLEAN:
+      printf("%s", e->attr.boolValue ? "true" : "false");
+      break;
+    case E_VARIABLE:
+      printf("%s", e->attr.varName);
+      break;
+    case E_STRING:
+      printf("\"%s\"", e->attr.strValue);
+      break;
+    default:
+      printf("(unknown node)");
   }
 }
- 
+
+static void print_label_cmd(Cmd *cmd)
+{
+  switch (cmd->kind) {
+    case C_ASSIGN:
+      printf("ASSIGN %s", cmd->attr.assign.var);
+      break;
+    case C_IF:
+      printf("IF");
+      break;
+    case C_WHILE:
+      printf("WHILE");
+      break;
+    case C_BLOCK:
+      printf("BLOCK");
+      break;
+    case C_WRITE:
+      printf("WRITE");
+      break;
+    case C_READ:
+      printf("READ %s", cmd->attr.read_cmd.var);
+      break;
+    default:
+      printf("(unknown command)");
+  }
+}
+
 /* Recursive helper.
    prefix  - indentation accumulated from the ancestors
    is_last - 1 if this node is the last child of its parent */
-static void print_ast_rec(Expr* e, const char* prefix, int is_last) {
+static void print_ast_rec_Expr(Expr *e, const char *prefix, int is_last)
+{
   char child_prefix[256];
  
   printf("%s%s", prefix, is_last ? "`-- " : "|-- ");
-  print_label(e);
+  print_label_Expr(e);
   printf("\n");
  
-  if (e != 0 && e->kind == E_OPERATION) {
-    snprintf(child_prefix, sizeof(child_prefix), "%s%s",
-             prefix, is_last ? "    " : "|   ");
-    print_ast_rec(e->attr.op.left,  child_prefix, 0);
-    print_ast_rec(e->attr.op.right, child_prefix, 1);
+  switch (e->kind) {
+    case E_OPERATION:
+      snprintf(child_prefix, sizeof(child_prefix), "%s%s",
+               prefix, is_last ? "    " : "|   ");
+      print_ast_rec_Expr(e->attr.op.left, child_prefix, 0);
+      print_ast_rec_Expr(e->attr.op.right, child_prefix, 1);
+      break;
+  default:
+      // No children to print for other kinds
+      break;
   }
 }
+
+static void print_ast_rec_cmd(Cmd *cmd, const char *prefix, int is_last)
+{
+  char child_prefix[256];
  
+  printf("%s%s", prefix, is_last ? "`-- " : "|-- ");
+  print_label_cmd(cmd);
+  printf("\n");
+ 
+  snprintf(child_prefix, sizeof(child_prefix), "%s%s",
+           prefix, is_last ? "    " : "|   ");
+ 
+  switch (cmd->kind) {
+    case C_ASSIGN:
+      print_ast_rec_Expr(cmd->attr.assign.expr, child_prefix, 1);
+      break;
+    case C_IF:
+      print_ast_rec_Expr(cmd->attr.if_cmd.cond, child_prefix, 0);
+      print_ast_rec_cmd(cmd->attr.if_cmd.then_branch, child_prefix, 0);
+      if (cmd->attr.if_cmd.else_branch != NULL) {
+        print_ast_rec_cmd(cmd->attr.if_cmd.else_branch, child_prefix, 1);
+      }
+      break;
+    case C_WHILE:
+      print_ast_rec_Expr(cmd->attr.while_cmd.cond, child_prefix, 0);
+      print_ast_rec_cmd(cmd->attr.while_cmd.body, child_prefix, 1);
+      break;
+    case C_BLOCK:
+      for (int i = 0; i < cmd->attr.block.count; i++) {
+        print_ast_rec_cmd(cmd->attr.block.cmds[i], child_prefix,
+                          i == cmd->attr.block.count - 1);
+      }
+      break;
+    case C_WRITE:
+      for (int i = 0; i < cmd->attr.write_cmd.count; i++) {
+        print_ast_rec_Expr(cmd->attr.write_cmd.expr[i], child_prefix,
+                           i == cmd->attr.write_cmd.count - 1);
+      }
+      break;
+    default:
+      printf("%s(unknown command kind)\n", child_prefix);
+  }
+}
+
 /* Prints the abstract syntax tree rooted at 'root'. */
 void print_ast(Cmd* root) {
-  print_label(root);
+  print_label_cmd(root);
   printf("\n");
  
-  if (root != 0 && root->kind == E_OPERATION) {
-    print_ast_rec(root->attr, "", 0);
-    print_ast_rec(root->attr, "", 1);
+  if (root != 0) {
+    print_ast_rec_cmd(root, "", 1);
   }
-}
- 
-/* ---------- Evaluation ---------- */
- 
-int eval(Expr* expr) {
-  int result = 0;
-  if (expr == 0) {
-    yyerror("Null expression!!");
-  }
-  else if (expr->kind == E_INTEGER) {
-    result = expr->attr.value;
-  }
-  else if (expr->kind == E_OPERATION) {
-    int vLeft = eval(expr->attr.op.left);
-    int vRight = eval(expr->attr.op.right);
-    switch (expr->attr.op.operator) {
-      case PLUS:
-        result = vLeft + vRight;
-        break;
-      // Other cases here ...
-      default: yyerror("Unknown operator!");
-    }
-  }
-  return result;
 }
  
 /* ---------- Main ---------- */
@@ -219,7 +299,6 @@ int main(int argc, char** argv) {
   if (yyparse() == 0) {
       printf("AST:\n");
       print_ast(root);
-      printf("Result = %d\n", eval(root));
   }
   return 0;
 }

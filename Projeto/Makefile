@@ -1,7 +1,7 @@
 
-OBJS=scanner.o parser.o ast.o interpreter.o
+OBJS=scanner.o parser.o ast.o 
 INTERM=scanner.c parser.c parser.h
-PROGRAM=./interpreter
+PROGRAM=./ast
 CFLAGS=-g 
 
 all: $(PROGRAM)
@@ -17,8 +17,3 @@ $(PROGRAM): $(OBJS)
 clean:
 	rm -f $(PROGRAM) $(OBJS) $(INTERM)
 
-test: $(PROGRAM)
-	$(PROGRAM) example1.txt
-	$(PROGRAM) example2.txt
-	$(PROGRAM) example3.txt
-	$(PROGRAM) example4.txt
