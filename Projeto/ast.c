@@ -133,9 +133,7 @@ TODO add Table of symbols
 
 /* -----/----- AST printing ---------- */
  
-/* Name of an operator, for printing.
-   TODO: add the remaining operators (MINUS, MULT, DIV, AND, OR, ...)
-   with the names used in your parser.bison */
+/* Name of an operator, for printing.*/
 static const char* op_name(int op) {
   switch (op) {
     case PLUS: return "+";
