@@ -222,7 +222,7 @@ static void print_ast_rec_Expr(Expr *e, const char *prefix, int is_last)
       snprintf(child_prefix, sizeof(child_prefix), "%s%s",
                prefix, is_last ? "    " : "|   ");
       if (e->attr.op.right == NULL) {
-        print_ast_rec_Expr(e->attr.op.left, child_prefix, 0);
+        print_ast_rec_Expr(e->attr.op.left, child_prefix, 1);
       }
       else {
       print_ast_rec_Expr(e->attr.op.left, child_prefix, 0);
@@ -303,6 +303,10 @@ int main(int argc, char** argv) {
   if (yyparse() == 0) {
       printf("AST:\n");
       print_ast(root);
+  }
+  else {
+      printf("Parsing failed.\n");
+      return 1;
   }
   return 0;
 }
