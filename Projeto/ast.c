@@ -146,7 +146,7 @@ static const char* op_name(int op) {
     case OR: return "OR";
     case NOT: return "NOT";
     case EQUAL: return "=";
-    case NEQUAL: return "!=";
+    case NEQUAL: return "<>";
     case MINOR: return "<";
     case MINORN: return "<=";
     case GREATER: return ">";
@@ -221,8 +221,13 @@ static void print_ast_rec_Expr(Expr *e, const char *prefix, int is_last)
     case E_OPERATION:
       snprintf(child_prefix, sizeof(child_prefix), "%s%s",
                prefix, is_last ? "    " : "|   ");
+      if (e->attr.op.right == NULL) {
+        print_ast_rec_Expr(e->attr.op.left, child_prefix, 0);
+      }
+      else {
       print_ast_rec_Expr(e->attr.op.left, child_prefix, 0);
       print_ast_rec_Expr(e->attr.op.right, child_prefix, 1);
+      }
       break;
   default:
       // No children to print for other kinds
@@ -268,6 +273,9 @@ static void print_ast_rec_cmd(Cmd *cmd, const char *prefix, int is_last)
                            i == cmd->attr.write_cmd.count - 1);
       }
       break;
+    case C_READ:
+      // READ command has no children to print
+      break;
     default:
       printf("%s(unknown command kind)\n", child_prefix);
   }
@@ -275,8 +283,6 @@ static void print_ast_rec_cmd(Cmd *cmd, const char *prefix, int is_last)
 
 /* Prints the abstract syntax tree rooted at 'root'. */
 void print_ast(Cmd* root) {
-  print_label_cmd(root);
-  printf("\n");
  
   if (root != 0) {
     print_ast_rec_cmd(root, "", 1);
