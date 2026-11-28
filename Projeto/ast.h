@@ -85,6 +85,7 @@ Cmd* ast_read(char* var);
 
 
 // Prints the abstract syntax tree rooted at 'root' (see implementation in ast_print.c)
+const char* op_name(int op);
 void print_ast(Cmd* root);
 
 #endif

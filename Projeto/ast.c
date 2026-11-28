@@ -131,7 +131,7 @@ Cmd* ast_read(char* var) {
 /* -----/----- AST printing ---------- */
  
 /* Name of an operator, for printing.*/
-static const char* op_name(int op) {
+const char* op_name(int op) {
   switch (op) {
     case PLUS: return "+";
     case MINUS: return "-";

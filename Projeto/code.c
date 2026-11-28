@@ -11,7 +11,8 @@ static int temp_count  = 0;
 static int label_count = 0;
 
 void code_init(void) {
-  code = {NULL, 0, 0};
+  free(code.items);
+  code = (InstrList){NULL, 0, 0};
   temp_count = 0;
   label_count = 0;
 }
@@ -108,11 +109,14 @@ void print_instr(const Instr *i) {
     case I_COND:      printf("COND t%d %s t%d L%d L%d", i->a1, op_name(i->binop), i->a2, i->lt, i->lf); break;
     case I_READ:      printf("READ t%d", i->a1); break;
     case I_WRITE_INT: printf("WRITE t%d", i->a1); break;
-    case I_WRITE_STR: printf("WRITE \"%s\"", i->str); break;
+    case I_WRITE_STR: printf("WRITE %s", i->str); break;
   }
 }
 
 void print_code(void) {
-  // TODO: loop over code.items and call print_instr on each
+  for (int i = 0; i < code.count; i++) {
+    print_instr(&code.items[i]);
+    printf("\n");
+  }
 }
 
