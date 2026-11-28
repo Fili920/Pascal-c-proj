@@ -1,5 +1,5 @@
 
-OBJS=scanner.o parser.o ast.o 
+OBJS=scanner.o parser.o ast.o symtab.o code.o
 INTERM=scanner.c parser.c parser.h
 PROGRAM=./ast
 CFLAGS=-g 
