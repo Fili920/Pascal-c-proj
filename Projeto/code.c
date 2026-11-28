@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "code.h"
+#include "ast.h" 
 // #include "parser.h"   // TODO: needed in print_instr if you use op_name()
 
 InstrList code = { NULL, 0, 0 };
