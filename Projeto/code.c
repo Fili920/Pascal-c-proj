@@ -24,6 +24,10 @@ int newTemp(void) {
   return new_Temp;
 }
 
+void popTemp(int k) {
+  temp_count -= k;
+}
+
 int newLabel(void) {
   int new_Label = label_count;
   label_count++;
