@@ -32,6 +32,7 @@ void transExpr(Expr *e, int dest){
             emit_movei(zeroTemp, 0);
             transExpr(e->attr.op.left, operandTemp);
             emit_op(MINUS, dest, zeroTemp, operandTemp);
+            popTemp(2);
         }
         else if (e->attr.op.operator == PLUS || e->attr.op.operator == MINUS || e->attr.op.operator == MULT || e->attr.op.operator == DIVIDE || e->attr.op.operator == DIV || e->attr.op.operator == MOD) {
             int leftTemp = newTemp();
@@ -39,6 +40,7 @@ void transExpr(Expr *e, int dest){
             transExpr(e->attr.op.left, leftTemp);
             transExpr(e->attr.op.right, rightTemp);
             emit_op(e->attr.op.operator, dest, leftTemp, rightTemp);
+            popTemp(2);
         }
         else {
             //TODO comparisons and logical operations

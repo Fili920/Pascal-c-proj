@@ -37,6 +37,7 @@ extern InstrList code;   // the list the generator appends to
 void code_init(void);    // reset list and the temp/label counters
 
 int  newTemp(void);
+void popTemp(int k);
 int  newLabel(void);
 
 // One emit helper per instruction shape
