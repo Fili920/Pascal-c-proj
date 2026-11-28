@@ -1,4 +1,4 @@
-// Three-address code: instruction list, emit helpers and printer.
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,27 +11,36 @@ static int temp_count  = 0;
 static int label_count = 0;
 
 void code_init(void) {
-  // TODO: free/reset 'code' (items = NULL, count = 0, capacity = 0)
-  //       and reset temp_count / label_count to 0
+  code = {NULL, 0, 0};
+  temp_count = 0;
+  label_count = 0;
 }
 
 int newTemp(void) {
-  // TODO: return a fresh temp number (see Aula 11)
-  return -1;
+  int new_Temp = temp_count;
+  temp_count++; 
+  return new_Temp;
 }
 
 int newLabel(void) {
-  // TODO: return a fresh label number
-  return -1;
+  int new_Label = label_count;
+  label_count++;
+  return new_Label;
 }
 
 // Appends one instruction to 'code', growing the array when full.
 static void emit(Instr i) {
-  // TODO: if count == capacity -> realloc (e.g. double the capacity,
-  //       start at something like 64); then items[count++] = i;
+  if (code.count == code.capacity) {
+    if (code.capacity == 0) {
+      code.capacity = 64; // initial capacity
+    } else {
+      code.capacity *= 2; // double the capacity
+    }
+    code.items = realloc(code.items,code.capacity * sizeof(Instr));
+  }
+  code.items[code.count++] = i;
 }
 
-/* ---------- emit helpers (one per instruction shape) ---------- */
 
 void emit_move(int dest, int src) {
   Instr i = {0};
@@ -91,18 +100,19 @@ void emit_write_str(const char *s) {
 
 void print_instr(const Instr *i) {
   switch (i->op) {
-    case I_MOVE:      /* TODO: t%d := t%d            */ break;
-    case I_MOVEI:     /* TODO: t%d := %d             */ break;
-    case I_OP:        /* TODO: t%d := t%d <op> t%d   */ break;
-    case I_LABEL:     /* TODO: LABEL L%d             */ break;
-    case I_JUMP:      /* TODO: JUMP L%d              */ break;
-    case I_COND:      /* TODO: COND t%d <rel> t%d L%d L%d */ break;
-    case I_READ:      /* TODO: READ t%d              */ break;
-    case I_WRITE_INT: /* TODO: WRITE t%d             */ break;
-    case I_WRITE_STR: /* TODO: WRITE "%s"            */ break;
+    case I_MOVE:      printf("t%d := t%d", i->a1, i->a2); break;
+    case I_MOVEI:     printf("t%d := %d", i->a1, i->imm); break;
+    case I_OP:        printf("t%d := t%d %s t%d", i->a1, i->a2, op_name(i->binop), i->a3); break;
+    case I_LABEL:     printf("LABEL L%d", i->a1); break;
+    case I_JUMP:      printf("JUMP L%d", i->a1); break;
+    case I_COND:      printf("COND t%d %s t%d L%d L%d", i->a1, op_name(i->binop), i->a2, i->lt, i->lf); break;
+    case I_READ:      printf("READ t%d", i->a1); break;
+    case I_WRITE_INT: printf("WRITE t%d", i->a1); break;
+    case I_WRITE_STR: printf("WRITE \"%s\"", i->str); break;
   }
 }
 
 void print_code(void) {
   // TODO: loop over code.items and call print_instr on each
 }
+

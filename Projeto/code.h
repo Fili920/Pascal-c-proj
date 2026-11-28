@@ -8,18 +8,18 @@
 typedef enum {
   I_MOVE,       // a1 := a2
   I_MOVEI,      // a1 := imm
-  I_OP,         // a1 := a2 binop a3        (binop = PLUS, MINUS, MULT, ...)
+  I_OP,         // a1 := a2 binop a3        
   I_LABEL,      // LABEL a1
   I_JUMP,       // JUMP a1
-  I_COND,       // COND a1 binop a2 lt lf   (binop = EQUAL, MINOR, ...)
-  I_READ,       // READ a1                  (our addition)
-  I_WRITE_INT,  // WRITE a1                 (our addition)
-  I_WRITE_STR   // WRITE str                (our addition)
+  I_COND,       // COND a1 binop a2 lt lf   
+  I_READ,       // READ a1                  
+  I_WRITE_INT,  // WRITE a1                 
+  I_WRITE_STR   // WRITE str                
 } Opcode;
 
 typedef struct {
   Opcode op;
-  int binop;     // token code from parser.h (only for I_OP / I_COND)
+  int binop;     // token code for I_OP / I_COND
   int a1, a2, a3;
   int imm;       // constant for I_MOVEI
   int lt, lf;    // true / false labels for I_COND

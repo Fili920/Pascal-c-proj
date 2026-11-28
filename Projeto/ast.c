@@ -126,9 +126,6 @@ Cmd* ast_read(char* var) {
 }
 
 
-/*
-TODO add Table of symbols
-*/
 
 
 /* -----/----- AST printing ---------- */
