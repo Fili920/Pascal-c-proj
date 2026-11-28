@@ -1,32 +1,126 @@
-// Aula 8 tem a esplicação de como fazer
+
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "symtab.h"
 
-#define MAX_SYMBOLS 1024 // maximo de simnbolos na tabela
-
+#define MAX_SCOPES 256
+#define MAX_SYMBOLS 1024
 
 typedef struct {
-  char* name;
-  int   temp;
+    char *name;
+    int temp;
 } Entry;
 
 static Entry stack[MAX_SYMBOLS];
-static int top = 0;                  // next free slot
+static int top = 0;
 
-void symtab_init(void) {                         //inicializar
-  top = 0;
+static int scope_stack[MAX_SCOPES];
+static int scope_top = 0;
+
+
+// Inicializar a tabela
+void symtab_init(void) {
+    symtab_free();
 }
 
-void symtab_insert(const char* name, int temp) {                 //inserir na pilha 
-  stack[top].name = strdup(name);
-  stack[top].temp = temp;
-  top++;
+
+// Inserir um símbolo
+void symtab_insert(const char *name, int temp) {
+    int scope_start = 0;
+
+    if (scope_top > 0)
+        scope_start = scope_stack[scope_top - 1];
+
+    // Atualizar se já existir neste âmbito
+    for (int i = top - 1; i >= scope_start; i--) {
+        if (strcmp(stack[i].name, name) == 0) {
+            stack[i].temp = temp;
+            return;
+        }
+    }
+
+    if (top >= MAX_SYMBOLS) {
+        fprintf(stderr, "Error: symbol table is full\n");
+        return;
+    }
+
+    char *copy = malloc(strlen(name) + 1);
+
+    if (copy == NULL) {
+        fprintf(stderr, "Memory allocation failed\n");
+        return;
+    }
+
+    strcpy(copy, name);
+
+    stack[top].name = copy;
+    stack[top].temp = temp;
+    top++;
 }
 
-int symtab_lookup(const char* name) {          // procurar do topo da pilha para baixo            
-  for (int i = top - 1; i >= 0; i--) {   
-    if (strcmp(stack[i].name, name) == 0) return stack[i].temp;
-  }
-  return -1;
+
+// Procurar um símbolo
+int symtab_lookup(const char *name) {
+    for (int i = top - 1; i >= 0; i--) {
+        if (strcmp(stack[i].name, name) == 0)
+            return stack[i].temp;
+    }
+
+    return -1;
+}
+
+
+// Abrir um novo âmbito
+void symtab_open_scope(void) {
+    if (scope_top >= MAX_SCOPES) {
+        fprintf(stderr, "Error: too many scopes\n");
+        return;
+    }
+
+    scope_stack[scope_top++] = top;
+}
+
+
+// Fechar o âmbito atual
+void symtab_close_scope(void) {
+    if (scope_top == 0) {
+        fprintf(stderr, "Error: no scope to close\n");
+        return;
+    }
+
+    int saved_top = scope_stack[--scope_top];
+
+    while (top > saved_top) {
+        free(stack[top - 1].name);
+        stack[top - 1].name = NULL;
+        top--;
+    }
+}
+
+
+// Imprimir a tabela
+void symtab_print(void) {
+    printf("\n--- SYMBOL TABLE ---\n");
+    printf("%-15s %-10s\n", "VARIABLE", "TEMP");
+
+    for (int i = 0; i < top; i++) {
+        printf("%-15s %-10d\n",
+               stack[i].name,
+               stack[i].temp);
+    }
+
+    printf("--------------------\n");
+}
+
+
+// Libertar memória
+void symtab_free(void) {
+    while (top > 0) {
+        free(stack[top - 1].name);
+        stack[top - 1].name = NULL;
+        top--;
+    }
+
+    scope_top = 0;
 }
