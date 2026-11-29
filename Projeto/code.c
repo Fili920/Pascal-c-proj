@@ -6,31 +6,31 @@
 #include "ast.h" 
 
 
-InstrList code = { NULL, 0, 0 };
+InstrList code = { NULL, 0, 0 };            //Starting list of instructions
 
-static int temp_count  = 0;
-static int label_count = 0;
+static int temp_count  = 0;                 //Number of temporaries used so far
+static int label_count = 0;                 //Number of labels used so far
 
 void code_init(void) {
-  free(code.items);
-  code = (InstrList){NULL, 0, 0};
-  temp_count = 0;
-  label_count = 0;
+  free(code.items);                         //Free previous list of instructions
+  code = (InstrList){NULL, 0, 0};           //reset list of instructions
+  temp_count = 0;                           //reset number of temporaries used so far
+  label_count = 0;                          //reset number of labels used so far
 }
 
-int newTemp(void) {
-  int new_Temp = temp_count;
-  temp_count++; 
-  return new_Temp;
+int newTemp(void) {      
+  int new_Temp = temp_count;               //Get the next temporary number
+  temp_count++;                            //Increment the count of temporaries used so far
+  return new_Temp;                        
 }
 
-void popTemp(int k) {
-  temp_count -= k;
-}
+void popTemp(int k) {       
+  temp_count -= k;                        //s\ubtract k from the count of temporaries used so far
+} 
 
 int newLabel(void) {
-  int new_Label = label_count;
-  label_count++;
+  int new_Label = label_count;           //Get the next label number
+  label_count++;                         //Increment the count of labels used so far
   return new_Label;
 }
 
@@ -38,31 +38,31 @@ int newLabel(void) {
 static void emit(Instr i) {
   if (code.count == code.capacity) {
     if (code.capacity == 0) {
-      code.capacity = 64; // initial capacity
+      code.capacity = 64;                                           //Initial capacity
     } else {
-      code.capacity *= 2; // double the capacity
+      code.capacity *= 2;                                           //Double the capacity
     }
-    code.items = realloc(code.items,code.capacity * sizeof(Instr));
+    code.items = realloc(code.items,code.capacity * sizeof(Instr)); //Grow the array
   }
-  code.items[code.count++] = i;
+  code.items[code.count++] = i;                                     //Append the instruction
 }
 
 
 void emit_move(int dest, int src) {
-  Instr i = {0};
-  i.op = I_MOVE; i.a1 = dest; i.a2 = src;
-  emit(i);
+  Instr i = {0};                                                    //Initialize new instruction
+  i.op = I_MOVE; i.a1 = dest; i.a2 = src;                           //Set the operation and operands
+  emit(i);                                                         
 }
 
 void emit_movei(int dest, int n) {
-  Instr i = {0};
+  Instr i = {0};                                                   
   i.op = I_MOVEI; i.a1 = dest; i.imm = n;
   emit(i);
 }
 
 void emit_op(int binop, int dest, int a, int b) {
   Instr i = {0};
-  i.op = I_OP; i.binop = binop; i.a1 = dest; i.a2 = a; i.a3 = b;
+  i.op = I_OP; i.binop = binop; i.a1 = dest; i.a2 = a; i.a3 = b;    
   emit(i);
 }
 
@@ -98,11 +98,11 @@ void emit_write_int(int a) {
 
 void emit_write_str(const char *s) {
   Instr i = {0};
-  i.op = I_WRITE_STR; i.str = (char*) s;   // TODO (optional): strdup it
+  i.op = I_WRITE_STR; i.str = (char*) s;   
   emit(i);
 }
 
-/* ---------- printing ---------- */
+/* ---------- Instruction printing ---------- */
 
 void print_instr(const Instr *i) {
   switch (i->op) {
@@ -119,7 +119,7 @@ void print_instr(const Instr *i) {
 }
 
 void print_code(void) {
-  for (int i = 0; i < code.count; i++) {
+  for (int i = 0; i < code.count; i++) {                    
     print_instr(&code.items[i]);
     printf("\n");
   }

@@ -49,7 +49,7 @@ static int negate_relop(int relop) {
 
 /* ---------- sections ---------- */
 
-// .data section: one ".asciiz" line per I_WRITE_STR, in order
+
 static void gen_data(FILE *out) {
   fprintf(out, ".data\n");
   for (int k = 0; k < code.count; k++) {
@@ -65,7 +65,7 @@ static void gen_data(FILE *out) {
   }
 }
 
-// COND a relop b lt lf. 'next' is the instruction right after it (or NULL)
+
 static void gen_cond(FILE *out, const Instr *i, const Instr *next) {
   if (next && next->op == I_LABEL && next->a1 == i->lf) {
     fprintf(out, "  %s $%d, $%d, L%d\n", branch_op(i->binop), reg(i->a1), reg(i->a2), i->lt);

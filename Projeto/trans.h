@@ -5,8 +5,8 @@
 
 
 
-void transExpr(Expr *e, int dest);
-void transCond(Expr *e, int labelt, int labelf);
-void transCmd(Cmd *c);
+void transExpr(Expr *e, int dest);                          //Trasform an ast expression to three-address code
+void transCond(Expr *e, int labelt, int labelf);            //Transforms an ast Condition to three-address code
+void transCmd(Cmd *c);                                      //Transforms an ast Comand to three-address code
 
 #endif
