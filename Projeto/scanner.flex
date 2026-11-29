@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "parser.h"
 #include <string.h>
+#include <ctype.h>
 
 // variables maintained by the lexical analyser
 int yyline = 1;
@@ -61,11 +62,13 @@ int yyline = 1;
 
 [a-zA-Z][_a-zA-Z0-9]* {
    yylval.stringValue = strdup(yytext);
+   for (char *p = yylval.stringValue; *p; p++)
+      *p = tolower((unsigned char) *p);
    return ID; 
 }
 
 
-'[^'\n]*' {yylval.stringValue = strdup(yytext + 1, yyleng - 2);return STRINGS;}
+'[^'\n]*' {yylval.stringValue = strndup(yytext + 1, yyleng - 2);return STRINGS;}
 
 
 "(" {return LPAREN;}

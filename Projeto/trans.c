@@ -43,7 +43,16 @@ void transExpr(Expr *e, int dest){
             popTemp(2);
         }
         else {
-            //TODO comparisons and logical operations
+            int labelt = newLabel();
+            int labelf = newLabel();
+            int endLabel = newLabel();
+            transCond(e, labelt, labelf);
+            emit_label(labelt);
+            emit_movei(dest, 1);
+            emit_jump(endLabel);
+            emit_label(labelf);
+            emit_movei(dest, 0);
+            emit_label(endLabel);
         }
         break;
     case E_STRING:
@@ -78,6 +87,7 @@ void transCmd(Cmd *c){
                 int labelt = newLabel();
                 int labelf = newLabel();
                 transCond(c->attr.if_cmd.cond, labelt, labelf);
+                emit_label(labelt);
                 transCmd(c->attr.if_cmd.then_branch);
                 emit_label(labelf);
             } else {
