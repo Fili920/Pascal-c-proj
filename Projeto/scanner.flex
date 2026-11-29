@@ -65,7 +65,7 @@ int yyline = 1;
 }
 
 
-'[^'\n]*' {yylval.stringValue = strdup(yytext);return STRINGS;}
+'[^'\n]*' {yylval.stringValue = strdup(yytext + 1, yyleng - 2);return STRINGS;}
 
 
 "(" {return LPAREN;}

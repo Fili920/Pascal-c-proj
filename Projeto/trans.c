@@ -69,16 +69,41 @@ void transCmd(Cmd *c){
         }
         case C_BLOCK: {
             for (int i = 0; i < c->attr.block.count; i++) {
-                transcmd(c->attr.block.cmds[i]);
+                transCmd(c->attr.block.cmds[i]);
             }
             break;
         }
         case C_IF: {
-            //TODO
+            if (c->attr.if_cmd.else_branch == NULL) {
+                int labelt = newLabel();
+                int labelf = newLabel();
+                transCond(c->attr.if_cmd.cond, labelt, labelf);
+                transCmd(c->attr.if_cmd.then_branch);
+                emit_label(labelf);
+            } else {
+                int labelt = newLabel();
+                int labelf = newLabel();
+                int labelEnd = newLabel();
+                transCond(c->attr.if_cmd.cond, labelt, labelf);
+                emit_label(labelt);
+                transCmd(c->attr.if_cmd.then_branch);
+                emit_jump(labelEnd);
+                emit_label(labelf);
+                transCmd(c->attr.if_cmd.else_branch);
+                emit_label(labelEnd);
+            }
             break;
         }
         case C_WHILE: {
-            //TODO
+            int labelStart = newLabel();
+            int labelEnd = newLabel();
+            int labelBody = newLabel();
+            emit_label(labelStart);
+            transCond(c->attr.while_cmd.cond, labelBody, labelEnd);
+            emit_label(labelBody);
+            transCmd(c->attr.while_cmd.body);
+            emit_jump(labelStart);
+            emit_label(labelEnd);
             break;
         }
         case C_WRITE: {
@@ -101,10 +126,44 @@ void transCmd(Cmd *c){
                 t = newTemp();
                 symtab_insert(c->attr.read_cmd.var, t);
             }
-            else {
-                emit_read(t);
-            }
+            emit_read(t);
             break;
         }
+    }
+}
+
+void transCond(Expr *e, int labelt, int labelf){
+    if (e->kind == E_OPERATION && (e->attr.op.operator == AND || e->attr.op.operator == OR || e->attr.op.operator == NOT)) {
+        if (e->attr.op.operator == AND) {
+            int midLabel = newLabel();
+            transCond(e->attr.op.left, midLabel, labelf);
+            emit_label(midLabel);
+            transCond(e->attr.op.right, labelt, labelf);
+        } else if (e->attr.op.operator == OR) {
+            int midLabel = newLabel();
+            transCond(e->attr.op.left, labelt, midLabel);
+            emit_label(midLabel);
+            transCond(e->attr.op.right, labelt, labelf);
+        } else if (e->attr.op.operator == NOT) {
+            transCond(e->attr.op.left, labelf, labelt);
+        }
+    } else {
+        if (e->kind == E_OPERATION && (e->attr.op.operator == EQUAL || e->attr.op.operator == NEQUAL || e->attr.op.operator == MINOR || e->attr.op.operator == MINORN || e->attr.op.operator == GREATER || e->attr.op.operator == GREATERN)) {
+            int leftTemp = newTemp();
+            int rightTemp = newTemp();
+            transExpr(e->attr.op.left, leftTemp);
+            transExpr(e->attr.op.right, rightTemp);
+            emit_cond(leftTemp, e->attr.op.operator, rightTemp, labelt, labelf);
+            popTemp(2);
+        }
+        else {
+            int temp = newTemp();
+            int zeroTemp = newTemp();
+            transExpr(e, temp);
+            emit_movei(zeroTemp, 0);
+            emit_cond(temp, NEQUAL, zeroTemp, labelt, labelf);
+            popTemp(2);
+        }
+
     }
 }

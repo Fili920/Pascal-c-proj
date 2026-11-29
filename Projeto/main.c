@@ -4,6 +4,7 @@
 #include "ast.h"
 #include "parser.h"
 #include "trans.h"
+#include "symtab.h"
 #include "code.h"
 
 
@@ -23,7 +24,7 @@ int main(int argc, char** argv) {
   if (yyparse() == 0) {
       printf("AST:\n");
       print_ast(root);
-      syntab_init();
+      symtab_init();
       code_init();
       transCmd(root);
       print_code();
