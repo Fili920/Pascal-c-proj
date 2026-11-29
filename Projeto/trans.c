@@ -53,6 +53,58 @@ void transExpr(Expr *e, int dest){
     }
 }
 
-void transExpr(Expr *e, int dest){
-    //TODO
+void transCmd(Cmd *c){
+    switch (c->kind) {
+        case C_ASSIGN: {    
+            int t = symtab_lookup(c->attr.assign.var);
+            if (t == -1) {
+                t = newTemp();
+                transExpr(c->attr.assign.expr, t);
+                symtab_insert(c->attr.assign.var, t);
+            }
+            else {
+                transExpr(c->attr.assign.expr, t);
+            }
+            break;
+        }
+        case C_BLOCK: {
+            for (int i = 0; i < c->attr.block.count; i++) {
+                transcmd(c->attr.block.cmds[i]);
+            }
+            break;
+        }
+        case C_IF: {
+            //TODO
+            break;
+        }
+        case C_WHILE: {
+            //TODO
+            break;
+        }
+        case C_WRITE: {
+            for (int i = 0; i < c->attr.write_cmd.count; i++) {
+                Expr *e = c->attr.write_cmd.expr[i];
+                if (e->kind == E_STRING) {
+                    emit_write_str(e->attr.strValue);
+                } else {
+                    int t = newTemp();
+                    transExpr(e, t);
+                    emit_write_int(t);
+                    popTemp(1);
+                }
+            }
+            break;
+        }
+        case C_READ: {
+            int t = symtab_lookup(c->attr.read_cmd.var);
+            if (t == -1) { 
+                t = newTemp();
+                symtab_insert(c->attr.read_cmd.var, t);
+            }
+            else {
+                emit_read(t);
+            }
+            break;
+        }
+    }
 }

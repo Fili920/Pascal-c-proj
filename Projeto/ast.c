@@ -286,24 +286,4 @@ void print_ast(Cmd* root) {
   }
 }
  
-/* ---------- Main ---------- */
  
-int main(int argc, char** argv) {
-  --argc; ++argv;
-  if (argc != 0) {
-    yyin = fopen(*argv, "r");
-    if (!yyin) {
-      printf("'%s': could not open file\n", *argv);
-      return 1;
-    }
-  } //  yyin = stdin
-  if (yyparse() == 0) {
-      printf("AST:\n");
-      print_ast(root);
-  }
-  else {
-      printf("Parsing failed.\n");
-      return 1;
-  }
-  return 0;
-}
