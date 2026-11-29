@@ -56,6 +56,7 @@ static void gen_data(FILE *out) {
     const Instr *i = &code.items[k];
     if (i->op == I_WRITE_STR) {
       for (const char *p = i->str; *p; p++) {
+        fprintf(out, "str%d: .asciiz \"", str_index++);
         if (*p == '"' || *p == '\\') fputc('\\', out);
         fputc(*p, out);
         }
