@@ -6,6 +6,7 @@
 #include "trans.h"
 #include "symtab.h"
 #include "code.h"
+#include "mips.h"
 
 
 
@@ -14,6 +15,11 @@
 
 int main(int argc, char** argv) {
   --argc; ++argv;
+  FILE *out = stdout;                      
+  if (argc >= 2) {
+    out = fopen(argv[1], "w");
+  if (!out) { printf("'%s': could not open output file\n", argv[1]); return 1; }
+    }
   if (argc != 0) {
     yyin = fopen(*argv, "r");
     if (!yyin) {
@@ -28,6 +34,8 @@ int main(int argc, char** argv) {
       code_init();
       transCmd(root);
       print_code();
+      gen_mips(out);
+      if(out != stdout) fclose(out);
   }
   else {
       printf("Parsing failed.\n");
