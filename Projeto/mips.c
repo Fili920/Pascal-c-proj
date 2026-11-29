@@ -56,6 +56,11 @@ static void gen_data(FILE *out) {
     const Instr *i = &code.items[k];
     if (i->op == I_WRITE_STR) {
       fprintf(out, "str%d: .asciiz \"%s\"\n", str_index++, i->str);
+      for (const char *p = i->str; *p; p++) {
+        if (*p == '"' || *p == '\\') fputc('\\', out);
+        fputc(*p, out);
+        }
+      fprintf(out, "\"\n");
     }
   }
 }
@@ -81,13 +86,13 @@ static void gen_instr(FILE *out, const Instr *i, const Instr *next) {
     case I_MOVEI:     fprintf(out, "  li $%d, %d\n", reg(i->a1), i->imm); break;
     case I_OP:        
     {
-      if (i->binop == ADD) {
+      if (i->binop == PLUS) {
         fprintf(out, "  add $%d, $%d, $%d\n", reg(i->a1), reg(i->a2), reg(i->a3));
       }
-      else if (i->binop == SUB) {
+      else if (i->binop == MINUS) {
         fprintf(out, "  sub $%d, $%d, $%d\n", reg(i->a1), reg(i->a2), reg(i->a3));
       }
-      else if (i->binop == MUL) {
+      else if (i->binop == MULT) {
         fprintf(out, "  mul $%d, $%d, $%d\n", reg(i->a1), reg(i->a2), reg(i->a3));
       }
       else if (i->binop == DIV || i->binop == DIVIDE) {
