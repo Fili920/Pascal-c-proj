@@ -111,6 +111,10 @@ void transCmd(Cmd *c){
                     emit_label(labelEnd);
                 }
             }
+            else {
+                fprintf(stderr, "Error: TypeMismatch.\n");
+                exit(EXIT_FAILURE);
+                }
             break;
         }
         case C_WHILE: {
@@ -125,8 +129,12 @@ void transCmd(Cmd *c){
                 transCmd(c->attr.while_cmd.body);
                 emit_jump(labelStart);
                 emit_label(labelEnd);
-                break;
             }
+            else{
+                fprintf(stderr, "Error: TypeMismatch.\n");
+                exit(EXIT_FAILURE);
+            }
+            break;
         }
         case C_WRITE: {
             for (int i = 0; i < c->attr.write_cmd.count; i++) {
@@ -149,7 +157,11 @@ void transCmd(Cmd *c){
                 t = newTemp();
                 symtab_insert(c->attr.read_cmd.var, t,TY_INT);
             }
-            else if (symtab_lookup_type(c->attr.read_cmd.var) == TY_INT){emit_read(t);}
+            else if (symtab_lookup_type(c->attr.read_cmd.var) != TY_INT){
+                fprintf(stderr, "Error: TypeMismatch.\n");
+                exit(EXIT_FAILURE);
+            }
+            emit_read(t);
             break;
         }
     }
