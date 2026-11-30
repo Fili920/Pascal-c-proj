@@ -10,6 +10,7 @@
 typedef struct {
     char *name;
     int temp;
+    Type type;
 } Entry;
 
 static Entry stack[MAX_SYMBOLS];
@@ -26,7 +27,7 @@ void symtab_init(void) {
 
 
 // Inserir um símbolo
-void symtab_insert(const char *name, int temp) {
+void symtab_insert(const char *name, int temp,Type type) {
     int scope_start = 0;
 
     if (scope_top > 0)
@@ -56,6 +57,7 @@ void symtab_insert(const char *name, int temp) {
 
     stack[top].name = copy;
     stack[top].temp = temp;
+    stack[top].type = type;
     top++;
 }
 
@@ -65,6 +67,15 @@ int symtab_lookup(const char *name) {
     for (int i = top - 1; i >= 0; i--) {
         if (strcmp(stack[i].name, name) == 0)
             return stack[i].temp;
+    }
+
+    return -1;
+}
+
+int symtab_lookup_type(const char *name) {
+    for (int i = top - 1; i >= 0; i--) {
+        if (strcmp(stack[i].name, name) == 0)
+            return stack[i].type;
     }
 
     return -1;
@@ -102,14 +113,13 @@ void symtab_close_scope(void) {
 // Imprimir a tabela
 void symtab_print(void) {
     printf("\n--- SYMBOL TABLE ---\n");
-    printf("%-15s %-10s\n", "VARIABLE", "TEMP");
-
+    printf("%-15s %-10s %-10s\n", "VARIABLE", "TEMP","TYPE");
     for (int i = 0; i < top; i++) {
-        printf("%-15s %-10d\n",
+        printf("%-15s %-10d %-10d\n",
                stack[i].name,
-               stack[i].temp);
+               stack[i].temp,
+               stack[i].type);
     }
-
     printf("--------------------\n");
 }
 

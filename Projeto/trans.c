@@ -6,6 +6,7 @@
 #include "code.h"
 #include "symtab.h"
 #include "parser.h"
+#include "typecheck.h"
 
 
 
@@ -64,15 +65,17 @@ void transExpr(Expr *e, int dest){
 
 void transCmd(Cmd *c){
     switch (c->kind) {
-        case C_ASSIGN: {    
+        case C_ASSIGN: {
+            Type ty = typeOf(c->attr.assign.expr);  
             int t = symtab_lookup(c->attr.assign.var);
             if (t == -1) {
                 t = newTemp();
                 transExpr(c->attr.assign.expr, t);
-                symtab_insert(c->attr.assign.var, t);
+                symtab_insert(c->attr.assign.var, t,ty);
             }
-            else {
-                transExpr(c->attr.assign.expr, t);
+            else if (symtab_lookup_type(c->attr.assign.var) != ty){
+                fprintf(stderr, "Error: Type mismash.\n");
+                exit(EXIT_FAILURE);
             }
             break;
         }
@@ -83,45 +86,52 @@ void transCmd(Cmd *c){
             break;
         }
         case C_IF: {
-            if (c->attr.if_cmd.else_branch == NULL) {
-                int labelt = newLabel();
-                int labelf = newLabel();
-                transCond(c->attr.if_cmd.cond, labelt, labelf);
-                emit_label(labelt);
-                transCmd(c->attr.if_cmd.then_branch);
-                emit_label(labelf);
-            } else {
-                int labelt = newLabel();
-                int labelf = newLabel();
-                int labelEnd = newLabel();
-                transCond(c->attr.if_cmd.cond, labelt, labelf);
-                emit_label(labelt);
-                transCmd(c->attr.if_cmd.then_branch);
-                emit_jump(labelEnd);
-                emit_label(labelf);
-                transCmd(c->attr.if_cmd.else_branch);
-                emit_label(labelEnd);
+            Type ty = typeOf(c->attr.if_cmd.cond);
+            if(ty == TY_BOOL){
+                if (c->attr.if_cmd.else_branch == NULL) {
+                    int labelt = newLabel();
+                    int labelf = newLabel();
+                    transCond(c->attr.if_cmd.cond, labelt, labelf);
+                    emit_label(labelt);
+                    transCmd(c->attr.if_cmd.then_branch);
+                    emit_label(labelf);
+                } else {
+                    int labelt = newLabel();
+                    int labelf = newLabel();
+                    int labelEnd = newLabel();
+                    transCond(c->attr.if_cmd.cond, labelt, labelf);
+                    emit_label(labelt);
+                    transCmd(c->attr.if_cmd.then_branch);
+                    emit_jump(labelEnd);
+                    emit_label(labelf);
+                    transCmd(c->attr.if_cmd.else_branch);
+                    emit_label(labelEnd);
+                }
             }
             break;
         }
         case C_WHILE: {
-            int labelStart = newLabel();
-            int labelEnd = newLabel();
-            int labelBody = newLabel();
-            emit_label(labelStart);
-            transCond(c->attr.while_cmd.cond, labelBody, labelEnd);
-            emit_label(labelBody);
-            transCmd(c->attr.while_cmd.body);
-            emit_jump(labelStart);
-            emit_label(labelEnd);
-            break;
+            Type ty = typeOf(c->attr.while_cmd.cond);
+            if (ty == TY_BOOL){
+                int labelStart = newLabel();
+                int labelEnd = newLabel();
+                int labelBody = newLabel();
+                emit_label(labelStart);
+                transCond(c->attr.while_cmd.cond, labelBody, labelEnd);
+                emit_label(labelBody);
+                transCmd(c->attr.while_cmd.body);
+                emit_jump(labelStart);
+                emit_label(labelEnd);
+                break;
+            }
         }
         case C_WRITE: {
             for (int i = 0; i < c->attr.write_cmd.count; i++) {
                 Expr *e = c->attr.write_cmd.expr[i];
-                if (e->kind == E_STRING) {
+                Type ty = typeOf(e);
+                if (e->kind == E_STRING && ty == TY_STRING) {
                     emit_write_str(e->attr.strValue);
-                } else {
+                } else if (ty == TY_INT || ty == TY_BOOL){
                     int t = newTemp();
                     transExpr(e, t);
                     emit_write_int(t);
@@ -134,9 +144,9 @@ void transCmd(Cmd *c){
             int t = symtab_lookup(c->attr.read_cmd.var);
             if (t == -1) { 
                 t = newTemp();
-                symtab_insert(c->attr.read_cmd.var, t);
+                symtab_insert(c->attr.read_cmd.var, t,TY_INT);
             }
-            emit_read(t);
+            else if (symtab_lookup_type(c->attr.read_cmd.var) == TY_INT){emit_read(t);}
             break;
         }
     }
