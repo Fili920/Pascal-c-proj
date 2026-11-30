@@ -77,6 +77,9 @@ void transCmd(Cmd *c){
                 fprintf(stderr, "Error: Type mismash.\n");
                 exit(EXIT_FAILURE);
             }
+            else {
+                transExpr(c->attr.assign.expr, t);
+            }
             break;
         }
         case C_BLOCK: {
