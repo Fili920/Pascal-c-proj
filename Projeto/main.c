@@ -33,6 +33,9 @@ int main(int argc, char** argv) {
       symtab_init();
       code_init();
       transCmd(root);
+      printf("Symbol Table:\n");
+      symtab_print();
+      printf("Three-Adress code:\n");
       print_code();
       gen_mips(out);
       if(out != stdout) fclose(out);
