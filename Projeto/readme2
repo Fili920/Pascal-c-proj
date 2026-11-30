@@ -5,11 +5,19 @@ Trabalho Prático de **Compiladores** — DCC-FCUP, 2026/2027.
 Compilador escrito em C, com Flex e Bison, para um subconjunto da linguagem Pascal. Lê um programa Pascal e produz, por esta ordem:
 
 1. a **árvore de sintaxe abstrata** (AST);
-2. o **código intermédio** de três endereços (*three-address code*);
-3. o **código MIPS** (`.asm`), que corre no simulador 
+2. a **tabela de símbolos** (variáveis, temporários e tipos);
+3. o **código intermédio** de três endereços (*three-address code*);
+4. o **código MIPS** (`.asm`), que corre no simulador 
+
+A verificação de tipos é feita durante a tradução para código intermédio.
+
 ---
 
 ## 1. Linguagem suportada
+
+### Tipos
+- **int** — números inteiros;
+- **bool** — valores lógicos (true, false), representados por 1 e 0.
 
 ### Expressões
 
@@ -43,26 +51,31 @@ Todo o código está em `Projeto/`.
 | `parser.bison` | Gramática, precedências e construção da AST |
 | `ast.h`, `ast.c` | Estruturas `Expr` e `Cmd`, construtores e `print_ast` |
 | `symtab.h`, `symtab.c` | Tabela de símbolos |
+| `typecheck.h`, `typecheck.c` | Verificação de tipos de expressões |
 | `code.h`, `code.c` | Lista de instruções de três endereços, temporários, etiquetas e impressão |
-| `trans.h`, `trans.c` | Tradução da AST para código intermédio |
+| `trans.h`, `trans.c` | Tradução da AST para código intermédio (com verificação de tipos dos comandos) |
 | `mips.h`, `mips.c` | Geração de código MIPS a partir do código intermédio |
 | `main.c` | Programa principal |
 | `Makefile` | Compilação |
 | `Examples/` | Programas Pascal de teste |
 
 
-## 3. Tabela de símbolos (`symtab.c`)
+## 3. Tabela de símbolos e typecheck (`symtab.c`, `typecheck.c`)
 
-Associa o nome de cada variável ao número do **temporário** que guarda o seu valor.
+Associa o nome de cada variável ao temporário que guarda o seu valor e ao seu tipo (TY_INT, TY_BOOL ou TY_STRING).
 
-- É uma pilha de entradas `(nome, temp)`, com uma pilha de âmbitos por cima.
+- É uma pilha de entradas `(nome, temp, tipo)`, com uma pilha de âmbitos por cima.
 - `symtab_insert` insere um símbolo, ou atualiza-o se já existir no âmbito atual.
 - `symtab_lookup` procura do topo para a base e devolve o temporário, ou `-1` se o símbolo não existe.
+- `symtab_lookup_type` devolve o tipo do símbolo, ou -1 se não existe.
 - `symtab_open_scope` e `symtab_close_scope` abrem e fecham âmbitos. O tradutor atual trabalha com um único âmbito.
 - `symtab_print` imprime a tabela.
 
-Como a linguagem só tem inteiros e booleanos (representados como inteiros), o único dado semântico guardado é o temporário. As variáveis não são declaradas: uma variável fica definida na primeira atribuição ou `read`. Usar uma variável que ainda não foi definida é um erro de compilação. Um exemplo está em `Examples/err_variavel_nao_definida.pas`.
+As variáveis não são declaradas: uma variável fica definida na primeira atribuição ou `read`. Usar uma variável que ainda não foi definida é um erro de compilação. Um exemplo está em `Examples/err_variavel_nao_definida.pas`.
 
+A função `typeOf` percorre a expressão e sintetiza o seu tipo a partir dos tipos das sub-expressões. O ambiente é a tabela de símbolos.
+
+A verificação dos comandos é feita em `transCmd`, antes de gerar código para cada um.
 ---
 
 ## 4. Código intermédio (`code.c`, `trans.c`)
