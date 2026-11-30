@@ -10,15 +10,15 @@
 
 
 void transExpr(Expr *e, int dest){
-    switch (e->kind) {
-    case E_INTEGER:
-        emit_movei(dest, e->attr.value);
+    switch (e->kind) {                                               
+    case E_INTEGER:                                                  //If integer expression
+        emit_movei(dest, e->attr.value);                             //Calls the Instruction moveI
         break;
-    case E_BOOLEAN:
-        emit_movei(dest, e->attr.boolValue);
+    case E_BOOLEAN:                                                  //If Boolean expression
+        emit_movei(dest, e->attr.boolValue);                         //Calls the Instruction moveI 
         break;
     case E_VARIABLE:{
-        int t = symtab_lookup(e->attr.varName);
+        int t = symtab_lookup(e->attr.varName);                      //Checks if the variable is in the 
         if (t == -1) {
             fprintf(stderr, "Error: variable '%s' not found in symbol table.\n", e->attr.varName);
             exit(EXIT_FAILURE);
