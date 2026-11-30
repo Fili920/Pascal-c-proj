@@ -1,7 +1,0 @@
-begin
-  x := 10;
-  if x > 5 then
-    write('x e maior que 5', x)
-  else
-    write('x e pequeno');
-end.
