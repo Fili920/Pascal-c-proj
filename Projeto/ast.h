@@ -99,7 +99,7 @@ void ast_add_waiting_type(char* name);                // Adds a variable declara
 void ast_add_decl(Type type);                         // Adds a type to the declared variables waiting for a type to be assigned
 
 
-// Prints the abstract syntax tree rooted at 'root' (see implementation in ast_print.c)
+// Prints the abstract syntax tree rooted at 'root'
 const char* op_name(int op);
 void print_ast(Cmd* root);
 
