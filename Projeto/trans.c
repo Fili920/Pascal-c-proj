@@ -12,52 +12,52 @@
 
 void transExpr(Expr *e, int dest){
     switch (e->kind) {                                               
-    case E_INTEGER:                                                  //If integer expression
-        emit_movei(dest, e->attr.value);                             //Calls the Instruction moveI
+    case E_INTEGER:                                                                                //If integer expression
+        emit_movei(dest, e->attr.value);                                                           //Calls the Instruction moveI
         break;
-    case E_BOOLEAN:                                                  //If Boolean expression
-        emit_movei(dest, e->attr.boolValue);                         //Calls the Instruction moveI 
+    case E_BOOLEAN:                                                                                //If Boolean expression
+        emit_movei(dest, e->attr.boolValue);                                                       //Calls the Instruction moveI 
         break;
-    case E_VARIABLE:{
-        int t = symtab_lookup(e->attr.varName);                      //Checks if the variable is in the 
-        if (t == -1) {
-            fprintf(stderr, "Error: variable '%s' not found in symbol table.\n", e->attr.varName);
+    case E_VARIABLE:{                                                                              //Variable expression
+        int t = symtab_lookup(e->attr.varName);                                                    //Checks if the variable is in the symbol table and gets the temporary number
+        if (t == -1) { 
+            fprintf(stderr, "Error: variable '%s' not found in symbol table.\n", e->attr.varName); //error message if the variable is not found
             exit(EXIT_FAILURE);
         }
-        emit_move(dest, t);
+        emit_move(dest, t);                                                                        //Calls the Instruction move
         break;}
-    case E_OPERATION:
-        if (e->attr.op.operator == MINUS && e->attr.op.right == NULL) {
-            int operandTemp = newTemp();
-            int zeroTemp = newTemp();
-            emit_movei(zeroTemp, 0);
-            transExpr(e->attr.op.left, operandTemp);
-            emit_op(MINUS, dest, zeroTemp, operandTemp);
-            popTemp(2);
+    case E_OPERATION:                                                                              //operation expression
+        if (e->attr.op.operator == MINUS && e->attr.op.right == NULL) {                            //If the operation is a unary minus
+            int operandTemp = newTemp();                                                           //Create a new temporary for the operand
+            int zeroTemp = newTemp();                                                              //create a new temporary for zero
+            emit_movei(zeroTemp, 0);                                                               //Move zero to the zeroTemp
+            transExpr(e->attr.op.left, operandTemp);                                               //Translates the left operand to the operandTemp
+            emit_op(MINUS, dest, zeroTemp, operandTemp);                                           //Emit the operation to subtract the operand from zero and store the result in dest
+            popTemp(2);                                                                            //Pop the two temporaries used for the operation
         }
-        else if (e->attr.op.operator == PLUS || e->attr.op.operator == MINUS || e->attr.op.operator == MULT || e->attr.op.operator == DIVIDE || e->attr.op.operator == DIV || e->attr.op.operator == MOD) {
-            int leftTemp = newTemp();
-            int rightTemp = newTemp();
-            transExpr(e->attr.op.left, leftTemp);
-            transExpr(e->attr.op.right, rightTemp);
-            emit_op(e->attr.op.operator, dest, leftTemp, rightTemp);
-            popTemp(2);
+        else if (e->attr.op.operator == PLUS || e->attr.op.operator == MINUS || e->attr.op.operator == MULT || e->attr.op.operator == DIVIDE || e->attr.op.operator == DIV || e->attr.op.operator == MOD) {          //If the operation is a binary arithmetic operation
+            int leftTemp = newTemp();                                                              //Create a new temporary for the left operand
+            int rightTemp = newTemp();                                                             //Create a new temporary for the right operand
+            transExpr(e->attr.op.left, leftTemp);                                                  //Translate the left operand to the leftTemp
+            transExpr(e->attr.op.right, rightTemp);                                                //Translate the right operand to the rightTemp
+            emit_op(e->attr.op.operator, dest, leftTemp, rightTemp);                               //Emit the operation to perform the arithmetic operation and store the result in dest
+            popTemp(2);                                                                            //Pop the two temporaries used for the operation
         }
-        else {
-            int labelt = newLabel();
-            int labelf = newLabel();
-            int endLabel = newLabel();
-            transCond(e, labelt, labelf);
-            emit_label(labelt);
-            emit_movei(dest, 1);
-            emit_jump(endLabel);
-            emit_label(labelf);
-            emit_movei(dest, 0);
-            emit_label(endLabel);
+        else {                                                                                     //If the operation is a relational or logical operation
+            int labelt = newLabel();                                                               //Create a new label for the true branch
+            int labelf = newLabel();                                                               //Create a new label for the false branch
+            int endLabel = newLabel();                                                             //Create a new label for the end of the operation
+            transCond(e, labelt, labelf);                                                          //Translate the condition to the true and false labels
+            emit_label(labelt);                                                                    //Emit the true label
+            emit_movei(dest, 1);                                                                   //Emit the instruction to move 1 (true) to dest
+            emit_jump(endLabel);                                                                   //Emit the instruction to jump to the end label
+            emit_label(labelf);                                                                    //Emit the false label
+            emit_movei(dest, 0);                                                                   //Emit the instruction to move 0 (false) to dest
+            emit_label(endLabel);                                                                  //Emit the end label
         }
         break;
-    case E_STRING:
-            fprintf(stderr, "Error: strings aren't valid expressions outside write.\n");
+    case E_STRING:                                                                                 //If the expression is a string
+            fprintf(stderr, "Error: strings aren't valid expressions outside write.\n");           //Error
             exit(EXIT_FAILURE);
         break;
     }
@@ -65,94 +65,94 @@ void transExpr(Expr *e, int dest){
 
 void transCmd(Cmd *c){
     switch (c->kind) {
-        case C_ASSIGN: {
-            Type ty = typeOf(c->attr.assign.expr);  
-            int t = symtab_lookup(c->attr.assign.var);
-            if (t == -1) {
-                t = newTemp();
-                transExpr(c->attr.assign.expr, t);
-                symtab_insert(c->attr.assign.var, t,ty);
+        case C_ASSIGN: {                                                                          //If the command is an assignment
+            Type ty = typeOf(c->attr.assign.expr);                                                //Get the type of the expression being assigned
+            int t = symtab_lookup(c->attr.assign.var);                                            //Check if the variable being assigned to is already in the symbol table
+            if (t == -1) {                                                                        //If the variable is not in the symbol table, insert it with a new temporary number and the type of the expression
+                t = newTemp();                                                                    //Create a new temporary for the variable
+                transExpr(c->attr.assign.expr, t);                                                //Translate the expression being assigned to the new temporary
+                symtab_insert(c->attr.assign.var, t,ty);                                          //Insert the variable into the symbol table with the new temporary and type
             }
-            else if (symtab_lookup_type(c->attr.assign.var) != ty){
-                fprintf(stderr, "Error: Type mismatsh.\n");
+            else if (symtab_lookup_type(c->attr.assign.var) != ty){                               //If the variable is already in the symbol table, check if the type of the expression being assigned matches the type of the variable
+                fprintf(stderr, "Error: Type mismatsh.\n");                                       //Error message if the types don't match
                 exit(EXIT_FAILURE);
             }
-            else {
-                transExpr(c->attr.assign.expr, t);
+            else {                                                                                //If the variable is already in the symbol table and the types match, translate the expression being assigned to the existing temporary for the variable
+                transExpr(c->attr.assign.expr, t);                                                //Translate the expression being assigned to the existing temporary for the variable
             }
             break;
         }
-        case C_BLOCK: {
-            for (int i = 0; i < c->attr.block.count; i++) {
-                transCmd(c->attr.block.cmds[i]);
+        case C_BLOCK: {                                                                            //If the command is a block of commands
+            for (int i = 0; i < c->attr.block.count; i++) {                                        //For each command in the block, translate it
+                transCmd(c->attr.block.cmds[i]);                                                   //Translate the command 
             }
             break;
         }
-        case C_IF: {
-            Type ty = typeOf(c->attr.if_cmd.cond);
-            if(ty == TY_BOOL){
-                if (c->attr.if_cmd.else_branch == NULL) {
-                    int labelt = newLabel();
-                    int labelf = newLabel();
-                    transCond(c->attr.if_cmd.cond, labelt, labelf);
-                    emit_label(labelt);
-                    transCmd(c->attr.if_cmd.then_branch);
-                    emit_label(labelf);
-                } else {
-                    int labelt = newLabel();
-                    int labelf = newLabel();
-                    int labelEnd = newLabel();
-                    transCond(c->attr.if_cmd.cond, labelt, labelf);
-                    emit_label(labelt);
-                    transCmd(c->attr.if_cmd.then_branch);
-                    emit_jump(labelEnd);
-                    emit_label(labelf);
-                    transCmd(c->attr.if_cmd.else_branch);
-                    emit_label(labelEnd);
+        case C_IF: {                                                                               //If the command is an if statement
+            Type ty = typeOf(c->attr.if_cmd.cond);                                                 //Get the type of the condition expression
+            if(ty == TY_BOOL){                                                                     //If the type of the condition expression is boolean, translate the if statement
+                if (c->attr.if_cmd.else_branch == NULL) {                                          //If there is no else branch, translate the if statement with only a then branch
+                    int labelt = newLabel();                                                       //Create a new label for the then branch
+                    int labelf = newLabel();                                                       //Create a new label for the else branch
+                    transCond(c->attr.if_cmd.cond, labelt, labelf);                                //Translate the condition expression to the then and else labels
+                    emit_label(labelt);                                                            //Emit the then label
+                    transCmd(c->attr.if_cmd.then_branch);                                          //Translate the then branch command
+                    emit_label(labelf);                                                            //Emit the else label
+                } else {                                                                           //If there is an else branch, translate the if statement with both a then and else branch
+                    int labelt = newLabel();                                                       //Create a new label for the then branch
+                    int labelf = newLabel();                                                       //Create a new label for the else branch
+                    int labelEnd = newLabel();                                                     //Create a new label for the end of the if statement
+                    transCond(c->attr.if_cmd.cond, labelt, labelf);                                //Translate the condition expression to the then and else labels
+                    emit_label(labelt);                                                            //Emit the then label
+                    transCmd(c->attr.if_cmd.then_branch);                                          //Translate the then branch command
+                    emit_jump(labelEnd);                                                           //Emit the instruction to jump to the end label
+                    emit_label(labelf);                                                            //Emit the else label
+                    transCmd(c->attr.if_cmd.else_branch);                                          //Translate the else branch command
+                    emit_label(labelEnd);                                                          //Emit the end label
                 }
+            } 
+            else {                                                                                 //If the type of the condition expression is not boolean, print an error message and exit the program
+                fprintf(stderr, "Error: TypeMismatch.\n"); 
+                exit(EXIT_FAILURE);
+                }
+            break;
+        }
+        case C_WHILE: {                                                                            //If the command is a while loop
+            Type ty = typeOf(c->attr.while_cmd.cond);                                              //Get the type of the condition expression
+            if (ty == TY_BOOL){                                                                    //If the type of the condition expression is boolean, translate the while loop
+                int labelStart = newLabel();                                                       //Create a new label for the start of the while loop
+                int labelEnd = newLabel();                                                         //Create a new label for the end of the while loop
+                int labelBody = newLabel();                                                        //Create a new label for the body of the while loop
+                emit_label(labelStart);                                                            //Emit the start label
+                transCond(c->attr.while_cmd.cond, labelBody, labelEnd);                            //Translate the condition expression to the body and end labels
+                emit_label(labelBody);                                                             //Emit the body label
+                transCmd(c->attr.while_cmd.body);                                                  //Translate the body of the while loop
+                emit_jump(labelStart);                                                             //Emit the instruction to jump back to the start of the while loop
+                emit_label(labelEnd);                                                              //Emit the end label
             }
-            else {
+            else{                                                                                  //If the type of the condition expression is not boolean, print an error message and exit the program
                 fprintf(stderr, "Error: TypeMismatch.\n");
                 exit(EXIT_FAILURE);
-                }
-            break;
-        }
-        case C_WHILE: {
-            Type ty = typeOf(c->attr.while_cmd.cond);
-            if (ty == TY_BOOL){
-                int labelStart = newLabel();
-                int labelEnd = newLabel();
-                int labelBody = newLabel();
-                emit_label(labelStart);
-                transCond(c->attr.while_cmd.cond, labelBody, labelEnd);
-                emit_label(labelBody);
-                transCmd(c->attr.while_cmd.body);
-                emit_jump(labelStart);
-                emit_label(labelEnd);
-            }
-            else{
-                fprintf(stderr, "Error: TypeMismatch.\n");
-                exit(EXIT_FAILURE);
             }
             break;
         }
-        case C_WRITE: {
-            for (int i = 0; i < c->attr.write_cmd.count; i++) {
-                Expr *e = c->attr.write_cmd.expr[i];
-                Type ty = typeOf(e);
-                if (e->kind == E_STRING && ty == TY_STRING) {
-                    emit_write_str(e->attr.strValue);
-                } else if (ty == TY_INT || ty == TY_BOOL){
-                    int t = newTemp();
-                    transExpr(e, t);
-                    emit_write_int(t);
-                    popTemp(1);
+        case C_WRITE: {                                                                            //If the command is a write statement
+            for (int i = 0; i < c->attr.write_cmd.count; i++) {                                    //For each expression in the write statement, translate it and emit the appropriate write instruction
+                Expr *e = c->attr.write_cmd.expr[i];                                               //Get the expression to be written
+                Type ty = typeOf(e);                                                               //Get the type of the expression
+                if (e->kind == E_STRING && ty == TY_STRING) {                                      //If the expression is a string, emit the instruction to write the string
+                    emit_write_str(e->attr.strValue);                                              //Emit the instruction to write the string
+                } else if (ty == TY_INT || ty == TY_BOOL){                                         //If the expression is an integer or boolean, translate it to a temporary and emit the instruction to write the integer
+                    int t = newTemp();                                                             //Create a new temporary for the expression
+                    transExpr(e, t);                                                               //Translate the expression to the temporary
+                    emit_write_int(t);                                                             //Emit the instruction to write the integer
+                    popTemp(1);                                                                    //Pop the temporary used for the expression
                 }
             }
             break;
         }
-        case C_READ: {
-            int t = symtab_lookup(c->attr.read_cmd.var);
+        case C_READ: {                                                                             //If the command is a read statement
+            int t = symtab_lookup(c->attr.read_cmd.var);                                           //
             if (t == -1) { 
                 t = newTemp();
                 symtab_insert(c->attr.read_cmd.var, t,TY_INT);

@@ -55,50 +55,50 @@ void emit_move(int dest, int src) {
 }
 
 void emit_movei(int dest, int n) {
-  Instr i = {0};                                                   
-  i.op = I_MOVEI; i.a1 = dest; i.imm = n;
+  Instr i = {0};                                                   //Initialize new instruction
+  i.op = I_MOVEI; i.a1 = dest; i.imm = n;                          //Set the operation and operands
   emit(i);
 }
 
 void emit_op(int binop, int dest, int a, int b) {
-  Instr i = {0};
-  i.op = I_OP; i.binop = binop; i.a1 = dest; i.a2 = a; i.a3 = b;    
+  Instr i = {0};                                                  //Initialize new instruction
+  i.op = I_OP; i.binop = binop; i.a1 = dest; i.a2 = a; i.a3 = b;  //Set the operation and operands
   emit(i);
 }
 
 void emit_label(int l) {
-  Instr i = {0};
-  i.op = I_LABEL; i.a1 = l;
+  Instr i = {0};                                                  //Initialize new instruction
+  i.op = I_LABEL; i.a1 = l;                                       //Set the operation and operands
   emit(i);
 }
 
 void emit_jump(int l) {
-  Instr i = {0};
-  i.op = I_JUMP; i.a1 = l;
+  Instr i = {0};                                                  //Initialize new instruction
+  i.op = I_JUMP; i.a1 = l;                                        //Set the operation and operands
   emit(i);
 }
 
 void emit_cond(int a, int relop, int b, int lt, int lf) {
-  Instr i = {0};
-  i.op = I_COND; i.a1 = a; i.binop = relop; i.a2 = b; i.lt = lt; i.lf = lf;
+  Instr i = {0};                                                           //Initialize new instruction
+  i.op = I_COND; i.a1 = a; i.binop = relop; i.a2 = b; i.lt = lt; i.lf = lf;//Set the operation and operands
   emit(i);
 }
 
 void emit_read(int dest) {
-  Instr i = {0};
-  i.op = I_READ; i.a1 = dest;
+  Instr i = {0};                                                           //Initialize new instruction
+  i.op = I_READ; i.a1 = dest;                                              //Set the operation and operands                
   emit(i);
 }
 
 void emit_write_int(int a) {
-  Instr i = {0};
-  i.op = I_WRITE_INT; i.a1 = a;
+  Instr i = {0};                                                           //Initialize new instruction
+  i.op = I_WRITE_INT; i.a1 = a;                                            //Set the operation and operands
   emit(i);
 }
 
 void emit_write_str(const char *s) {
-  Instr i = {0};
-  i.op = I_WRITE_STR; i.str = (char*) s;   
+  Instr i = {0};                                                           //Initialize new instruction
+  i.op = I_WRITE_STR; i.str = (char*) s;                                   //Set the operation and operands
   emit(i);
 }
 
@@ -106,20 +106,20 @@ void emit_write_str(const char *s) {
 
 void print_instr(const Instr *i) {
   switch (i->op) {
-    case I_MOVE:      printf("t%d := t%d", i->a1, i->a2); break;
-    case I_MOVEI:     printf("t%d := %d", i->a1, i->imm); break;
-    case I_OP:        printf("t%d := t%d %s t%d", i->a1, i->a2, op_name(i->binop), i->a3); break;
-    case I_LABEL:     printf("LABEL L%d", i->a1); break;
-    case I_JUMP:      printf("JUMP L%d", i->a1); break;
-    case I_COND:      printf("COND t%d %s t%d L%d L%d", i->a1, op_name(i->binop), i->a2, i->lt, i->lf); break;
-    case I_READ:      printf("READ t%d", i->a1); break;
-    case I_WRITE_INT: printf("WRITE t%d", i->a1); break;
-    case I_WRITE_STR: printf("WRITE %s", i->str); break;
+    case I_MOVE:      printf("t%d := t%d", i->a1, i->a2); break;                                               //move intruction print
+    case I_MOVEI:     printf("t%d := %d", i->a1, i->imm); break;                                               //move immediate instruction print
+    case I_OP:        printf("t%d := t%d %s t%d", i->a1, i->a2, op_name(i->binop), i->a3); break;              //operation instruction print
+    case I_LABEL:     printf("LABEL L%d", i->a1); break;                                                       //label instruction print
+    case I_JUMP:      printf("JUMP L%d", i->a1); break;                                                        //jump instruction print
+    case I_COND:      printf("COND t%d %s t%d L%d L%d", i->a1, op_name(i->binop), i->a2, i->lt, i->lf); break; //conditional instruction print
+    case I_READ:      printf("READ t%d", i->a1); break;                                                        //read instruction print
+    case I_WRITE_INT: printf("WRITE t%d", i->a1); break;                                                       //write integer intruction print
+    case I_WRITE_STR: printf("WRITE %s", i->str); break;                                                       //write string instruction print
   }
 }
 
 void print_code(void) {
-  for (int i = 0; i < code.count; i++) {                    
+  for (int i = 0; i < code.count; i++) {                                                                      //Print each instruction in the code list              
     print_instr(&code.items[i]);
     printf("\n");
   }

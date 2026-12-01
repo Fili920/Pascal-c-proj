@@ -14,10 +14,16 @@ A verificação de tipos é feita durante a tradução para código intermédio.
 ---
 
 ## 1. Linguagem suportada
+### Estrutura de um programa
+Um programa é uma secção var opcional, seguida de um bloco begin ... end terminado por ponto.
 
 ### Tipos
 - **int** — números inteiros;
 - **bool** — valores lógicos (true, false), representados por 1 e 0.
+
+As variáveis declaradas em var são inicializadas a 0 no início do programa. Declarar o mesmo nome duas vezes é um erro.
+
+Também é possível usar variáveis sem as declarar: ficam definidas na primeira atribuição (com o tipo da expressão atribuída) ou no primeiro read (tipo integer). Usar uma variável antes de ela estar definida é um erro de compilação.
 
 ### Expressões
 
@@ -25,6 +31,8 @@ A verificação de tipos é feita durante a tradução para código intermédio.
 - **Relacionais:** `=`, `<>`, `>`, `<`, `>=`, `<=`.
 - **Booleanas:** `and`, `or`, `not`, `true`, `false`.
 - **Literais e variáveis:** inteiros e identificadores. As strings (`'...'`) só podem aparecer dentro de `write`.
+
+Como só existe o tipo integer, / faz divisão inteira (tal como div).
 
 ### Comandos
 
@@ -34,8 +42,6 @@ A verificação de tipos é feita durante a tradução para código intermédio.
 - Entrada: `read(x)`
 - Saída: `write(a, b, ...)`, com expressões e strings separadas por vírgula
 - Bloco: `begin ... end`
-
-Um programa é um bloco terminado por ponto: `begin ... end.`
 
 O scanner ignora maiúsculas/minúsculas (`%option caseless`, e os identificadores são guardados em minúsculas) e aceita comentários `{ ... }` e `(* ... *)`.
 
@@ -71,7 +77,7 @@ Associa o nome de cada variável ao temporário que guarda o seu valor e ao seu 
 - `symtab_open_scope` e `symtab_close_scope` abrem e fecham âmbitos. O tradutor atual trabalha com um único âmbito.
 - `symtab_print` imprime a tabela.
 
-As variáveis não são declaradas: uma variável fica definida na primeira atribuição ou `read`. Usar uma variável que ainda não foi definida é um erro de compilação. Um exemplo está em `Examples/err_variavel_nao_definida.pas`.
+transDecls insere as variáveis declaradas (cada uma com um temporário novo) e emite a sua inicialização a 0.
 
 A função `typeOf` percorre a expressão e sintetiza o seu tipo a partir dos tipos das sub-expressões. O ambiente é a tabela de símbolos.
 
@@ -94,6 +100,11 @@ O código é uma lista (`InstrList`) de instruções `Instr`. Os valores são **
 | `WRITE t1` | escreve o inteiro `t1` |
 | `WRITE "texto"` | escreve uma string |
 
+
+### Temporários
+- Cada variável (declarada ou definida por atribuição/read) ocupa um temporário permanente.
+- As sub-expressões usam temporários que são libertados com popTemp assim que deixam de ser precisos. 
+
 ### Tradução (`trans.c`)
 
 - `transExpr(e, dest)` traduz uma expressão para o temporário `dest`. Operandos usam temporários novos, libertados com `popTemp`. O menos unário é `0 - x`.
@@ -107,7 +118,7 @@ O código é uma lista (`InstrList`) de instruções `Instr`. Os valores são **
 
 `gen_mips` percorre a lista de instruções e escreve o ficheiro `.asm`.
 
-- **Registos:** o temporário `tN` fica no registo `$(8+N)`, ou seja `$t0` a `$t7`, `$s0` a `$s7`, `$t8` e `$t9`. Há **18** temporários disponíveis. Se forem precisos mais, o compilador termina com `program too complex`.
+- **Registos:** o temporário `tN` fica no registo `$(8+N)`, ou seja `$t0` a `$t7`, `$s0` a `$s7`, `$t8` e `$t9`. Há **18** temporários disponíveis partilhados entre variáveis e temporários de expressões. Se forem precisos mais, o compilador termina com `program too complex`.
 - **Dados:** cada string de `write` vira `strN: .asciiz "..."` na secção `.data`.
 - **Aritmética:** `add`, `sub` e `mul`. `div` e `/` usam `div` seguido de `mflo`, e `mod` usa `div` seguido de `mfhi`.
 - **Condições:** `COND` vira um salto condicional (`beq`, `bne`, `blt`, `ble`, `bgt`, `bge`). Se a etiqueta seguinte for `Lf`, só se emite um salto. Se for `Lt`, usa-se o salto com a relação negada. Nos outros casos há salto condicional mais `j`.
