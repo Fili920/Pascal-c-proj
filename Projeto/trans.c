@@ -93,11 +93,11 @@ void transCmd(Cmd *c){
             if(ty == TY_BOOL){                                                                     //If the type of the condition expression is boolean, translate the if statement
                 if (c->attr.if_cmd.else_branch == NULL) {                                          //If there is no else branch, translate the if statement with only a then branch
                     int labelt = newLabel();                                                       //Create a new label for the then branch
-                    int labelf = newLabel();                                                       //Create a new label for the else branch
+                    int labelf = newLabel();                                                       //Create a new label for the end branch
                     transCond(c->attr.if_cmd.cond, labelt, labelf);                                //Translate the condition expression to the then and else labels
                     emit_label(labelt);                                                            //Emit the then label
                     transCmd(c->attr.if_cmd.then_branch);                                          //Translate the then branch command
-                    emit_label(labelf);                                                            //Emit the else label
+                    emit_label(labelf);                                                            //Emit the end label
                 } else {                                                                           //If there is an else branch, translate the if statement with both a then and else branch
                     int labelt = newLabel();                                                       //Create a new label for the then branch
                     int labelf = newLabel();                                                       //Create a new label for the else branch
