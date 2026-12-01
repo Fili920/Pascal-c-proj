@@ -19,7 +19,7 @@ Type typeOf(Expr *e){
             exit(EXIT_FAILURE);
         }
     case E_OPERATION:                                                                                                //If operation expression
-        if (e->attr.op.operator == MINUS && e->attr.op.right == NULL){                                               //If the operation is an unary minus
+        if (e->attr.op.operator == MINUS && e->attr.op.right == NULL){                                               //If the operation is an unary minus (the parser passes the right as null for uminus)
             Type tyl = typeOf(e->attr.op.left);                                                                      //Get the type of the left operand
             if (tyl == TY_INT){                                                                                      //If the left operand is a integer
                 return(TY_INT);                                                                                      //Return the type TY_INT
@@ -51,7 +51,7 @@ Type typeOf(Expr *e){
                     return(TY_BOOL);                                                                                //Return the type TY_BOOL
                 }
             }
-            else if (e->attr.op.operator == NOT){                                                                   //If the operation is NOT   
+            else if (e->attr.op.operator == NOT){                                                                   //If the operation is NOT (the parser passes the right as null for uminus)
                 Type tyl = typeOf(e->attr.op.left);                                                                 //Get the type of the left operand
                 if (tyl == TY_BOOL){                                                                                //If the left operand is a boolean
                     return(TY_BOOL);                                                                                //Return the type TY_BOOL
