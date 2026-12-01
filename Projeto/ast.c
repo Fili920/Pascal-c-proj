@@ -7,6 +7,11 @@
  
 Cmd* root = 0;
 
+DeclList decls = { NULL, 0 };           
+
+static char **pending = NULL;
+static int pending_count = 0;
+
 Expr* ast_integer(int v) {
   Expr* node = (Expr*) malloc(sizeof(Expr));
   node->kind = E_INTEGER;
@@ -125,12 +130,19 @@ Cmd* ast_read(char* var) {
   return node;
 }
 
-Cmd* ast_add_waiting_type(Cmd* decl, Type type) {
-  //TODO
+void ast_add_waiting_type(char* name) {
+  pending = realloc(pending, (pending_count + 1) * sizeof(char*));
+  pending[pending_count++] = name;
 }
 
-cmd* ast_add_decl(Cmd* decl, char* name) {
-  //TODO
+void ast_add_decl(Type type) {
+  for (int i = 0; i < pending_count; i++) {
+    decls.items = realloc(decls.items, (decls.count + 1) * sizeof(Decl));
+    decls.items[decls.count].name = pending[i];
+    decls.items[decls.count].type = type;
+    decls.count++;
+  }
+  pending_count = 0;
 }
 
 

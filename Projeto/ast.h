@@ -95,6 +95,9 @@ Cmd* ast_write(Expr** expr, int count);
 Cmd* ast_write_add(Cmd* write_cmd, Expr* expr);
 Cmd* ast_read(char* var);
 
+void ast_add_waiting_type(char* name);                // Adds a variable declaration with a waiting type to the list of declarations
+void ast_add_decl(Type type);                         // Adds a type to the declared variables waiting for a type to be assigned
+
 
 // Prints the abstract syntax tree rooted at 'root' (see implementation in ast_print.c)
 const char* op_name(int op);

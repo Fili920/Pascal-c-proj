@@ -93,16 +93,14 @@ extern Cmd* root;
 }
 
 %%
-program: var_decl block DOT { root = $1;}
+program: var_decl block DOT { root = $2;}
 
 var_decl: /*Empty*/ | VAR decl_list;
 
 decl_list: decl | decl_list decl;
 
 decl: id_list COLON type SEMICOLON {ast_add_decl($3);};
-id_list: 
-  id  {ast_add_waiting_type($1);};
-  | id_list COMMA id {ast_add_waiting_type($3);};
+id_list: ID  {ast_add_waiting_type($1);} | id_list COMMA ID {ast_add_waiting_type($3);};
 
 type: TYINT {$$ = TY_INT; } | TYBOOL { $$ = TY_BOOL; } ;
 

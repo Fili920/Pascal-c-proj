@@ -32,6 +32,7 @@ int main(int argc, char** argv) {
       print_ast(root);
       symtab_init();
       code_init();
+      transDecls();
       transCmd(root);
       printf("Symbol Table:\n");
       symtab_print();
