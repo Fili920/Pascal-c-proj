@@ -74,7 +74,7 @@ void transCmd(Cmd *c){
                 symtab_insert(c->attr.assign.var, t,ty);
             }
             else if (symtab_lookup_type(c->attr.assign.var) != ty){
-                fprintf(stderr, "Error: Type mismash.\n");
+                fprintf(stderr, "Error: Type mismatsh.\n");
                 exit(EXIT_FAILURE);
             }
             else {
