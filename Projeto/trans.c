@@ -152,67 +152,67 @@ void transCmd(Cmd *c){
             break;
         }
         case C_READ: {                                                                             //If the command is a read statement
-            int t = symtab_lookup(c->attr.read_cmd.var);                                           //
-            if (t == -1) { 
-                t = newTemp();
-                symtab_insert(c->attr.read_cmd.var, t,TY_INT);
+            int t = symtab_lookup(c->attr.read_cmd.var);                                           //Check if the variable being read into is already in the symbol table 
+            if (t == -1) {                                                                         //If the variable is not in the symbol table, insert it with a new temporary number and type int
+                t = newTemp();                                                                     //Create a new temporary for the variable
+                symtab_insert(c->attr.read_cmd.var, t,TY_INT);                                     //Insert the variable into the symbol table with the new temporary and type int
             }
-            else if (symtab_lookup_type(c->attr.read_cmd.var) != TY_INT){
-                fprintf(stderr, "Error: TypeMismatch.\n");
+            else if (symtab_lookup_type(c->attr.read_cmd.var) != TY_INT){                          //If the variable is already in the symbol table, check if its type is int
+                fprintf(stderr, "Error: TypeMismatch.\n");                                         //Error
                 exit(EXIT_FAILURE);
             }
-            emit_read(t);
+            emit_read(t);                                                                          //Emit the instruction to read into the temporary for the variable
             break;
         }
     }
 }
 
-void transCond(Expr *e, int labelt, int labelf){
-    if (e->kind == E_OPERATION && (e->attr.op.operator == AND || e->attr.op.operator == OR || e->attr.op.operator == NOT)) {
-        if (e->attr.op.operator == AND) {
-            int midLabel = newLabel();
-            transCond(e->attr.op.left, midLabel, labelf);
-            emit_label(midLabel);
-            transCond(e->attr.op.right, labelt, labelf);
-        } else if (e->attr.op.operator == OR) {
-            int midLabel = newLabel();
-            transCond(e->attr.op.left, labelt, midLabel);
-            emit_label(midLabel);
-            transCond(e->attr.op.right, labelt, labelf);
-        } else if (e->attr.op.operator == NOT) {
-            transCond(e->attr.op.left, labelf, labelt);
+void transCond(Expr *e, int labelt, int labelf){                                            
+    if (e->kind == E_OPERATION && (e->attr.op.operator == AND || e->attr.op .operator == OR || e->attr.op.operator == NOT)) {    //If the expression is a logical operation (AND, OR, NOT)
+        if (e->attr.op.operator == AND) {                                                                                        //If the operation is AND
+            int midLabel = newLabel();                                                                                           //Create a new label for the middle of the AND operation
+            transCond(e->attr.op.left, midLabel, labelf);                                                                        //Translate the left operand to the middle and false labels
+            emit_label(midLabel);                                                                                                //Emit the middle label
+            transCond(e->attr.op.right, labelt, labelf);                                                                         //Translate the right operand to the true and false labels
+        } else if (e->attr.op.operator == OR) {                                                                                  //If the operation is OR
+            int midLabel = newLabel();                                                                                           //Create a new label for the middle of the OR operation
+            transCond(e->attr.op.left, labelt, midLabel);                                                                        //Translate the left operand to the true and middle labels
+            emit_label(midLabel);                                                                                                //Emit the middle label
+            transCond(e->attr.op.right, labelt, labelf);                                                                         //Translate the right operand to the true and false labels
+        } else if (e->attr.op.operator == NOT) {                                                                                 //If the operation is NOT
+            transCond(e->attr.op.left, labelf, labelt);                                                                          //Translate the operand to the false and true labels (swapping them)
         }
-    } else {
-        if (e->kind == E_OPERATION && (e->attr.op.operator == EQUAL || e->attr.op.operator == NEQUAL || e->attr.op.operator == MINOR || e->attr.op.operator == MINORN || e->attr.op.operator == GREATER || e->attr.op.operator == GREATERN)) {
-            int leftTemp = newTemp();
-            int rightTemp = newTemp();
-            transExpr(e->attr.op.left, leftTemp);
-            transExpr(e->attr.op.right, rightTemp);
-            emit_cond(leftTemp, e->attr.op.operator, rightTemp, labelt, labelf);
+    } else {                                                                                                                     //If the expression is a relational operation (EQUAL, NEQUAL, MINOR, MINORN, GREATER, GREATERN) or a non-logical expression
+        if (e->kind == E_OPERATION && (e->attr.op.operator == EQUAL || e->attr.op.operator == NEQUAL || e->attr.op.operator == MINOR || e->attr.op.operator == MINORN || e->attr.op.operator == GREATER || e->attr.op.operator == GREATERN)) {  //If the expression is a relational operation
+            int leftTemp = newTemp();                                                                                            //Create a new temporary for the left operand
+            int rightTemp = newTemp();                                                                                           //Create a new temporary for the right operand
+            transExpr(e->attr.op.left, leftTemp);                                                                                //Translate the left operand to the leftTemp
+            transExpr(e->attr.op.right, rightTemp);                                                                              //Translate the right operand to the rightTemp
+            emit_cond(leftTemp, e->attr.op.operator, rightTemp, labelt, labelf);                                                 //Emit the instruction to perform the relational operation and jump to the appropriate label based on the result
             popTemp(2);
         }
-        else {
-            int temp = newTemp();
-            int zeroTemp = newTemp();
-            transExpr(e, temp);
-            emit_movei(zeroTemp, 0);
-            emit_cond(temp, NEQUAL, zeroTemp, labelt, labelf);
-            popTemp(2);
+        else {                                                                                                                   //If the expression is a non-logical expression (e.g., an integer, boolean, or variable)
+            int temp = newTemp();                                                                                                //Create a new temporary for the expression
+            int zeroTemp = newTemp();                                                                                            //Create a new temporary for zero
+            transExpr(e, temp);                                                                                                  //Translate the expression to the temp
+            emit_movei(zeroTemp, 0);                                                                                             //Move zero to the zeroTemp
+            emit_cond(temp, NEQUAL, zeroTemp, labelt, labelf);                                                                   //Emit the instruction to check if the expression is not equal to zero and jump to the appropriate label based on the result
+            popTemp(2);                                                                                                          //Pop the two temporaries used for the operation
         }
 
     }
 }
 
 
-void transDecls(void) {
-  for (int i = 0; i < decls.count; i++) {
-    Decl d = decls.items[i];
-    if (symtab_lookup(d.name) != -1) {
-            fprintf(stderr, "Error: %s already declared.\n", d.name);
+void transDecls(void) {                                                                                                          //Function to translate declarations
+  for (int i = 0; i < decls.count; i++) {                                                                                        //For each declaration in the list of declarations
+    Decl d = decls.items[i];                                                                                                     //Get the current declaration
+    if (symtab_lookup(d.name) != -1) {                                                                                           //Check if the variable is already in the symbol table
+            fprintf(stderr, "Error: %s already declared.\n", d.name);                                                            //Error 
             exit(EXIT_FAILURE); 
         }
-    int t = newTemp();           
-    symtab_insert(d.name, t, d.type);
-    emit_movei(t, 0); 
+    int t = newTemp();                                                                                                           //Create a new temporary for the variable
+    symtab_insert(d.name, t, d.type);                                                                                            //Insert the variable into the symbol table with the new temporary and its type
+    emit_movei(t, 0);                                                                                                            //Initialize the variable to zero
   }
 }

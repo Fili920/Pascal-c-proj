@@ -25,7 +25,7 @@ int newTemp(void) {
 }
 
 void popTemp(int k) {       
-  temp_count -= k;                        //s\ubtract k from the count of temporaries used so far
+  temp_count -= k;                        //subtract k from the count of temporaries used so far
 } 
 
 int newLabel(void) {
