@@ -19,7 +19,7 @@ Type typeOf(Expr *e){
             exit(EXIT_FAILURE);
         }
     case E_OPERATION:                                                                                                //If operation expression
-        if (e->attr.op.operator == MINUS && e->attr.op.right == NULL){                                               //If the operation is a unary minus
+        if (e->attr.op.operator == MINUS && e->attr.op.right == NULL){                                               //If the operation is an unary minus
             Type tyl = typeOf(e->attr.op.left);                                                                      //Get the type of the left operand
             if (tyl == TY_INT){                                                                                      //If the left operand is a integer
                 return(TY_INT);                                                                                      //Return the type TY_INT
@@ -37,11 +37,11 @@ Type typeOf(Expr *e){
             }
         }
         else {                                                                                                                      
-            if (e->attr.op.operator == GREATER || e->attr.op.operator == MINOR || e->attr.op.operator == GREATERN || e->attr.op.operator == MINORN){          //If the operation is a relational operation (except == and <>)
+            if (e->attr.op.operator == GREATER || e->attr.op.operator == MINOR || e->attr.op.operator == GREATERN || e->attr.op.operator == MINORN){          //If the operation is a relational operation (except = and <>)
                 Type tyl = typeOf(e->attr.op.left);                                                                 //Get the type of the left operand
                 Type tyr = typeOf(e->attr.op.right);                                                                //Get the type of the right operand
                 if (tyl == TY_INT && tyr == TY_INT){                                                                //If the left and right operands are integers
-                    return(TY_BOOL);                                                                                //Return the type TY_INT
+                    return(TY_BOOL);                                                                                //Return the type TY_BOOL
                 }
             } 
             else if (e->attr.op.operator == AND || e->attr.op.operator == OR){                                      //If the operation is AND or an OR
@@ -51,13 +51,13 @@ Type typeOf(Expr *e){
                     return(TY_BOOL);                                                                                //Return the type TY_BOOL
                 }
             }
-            else if (e->attr.op.operator == NOT){                                                                   //If the operation is NOT
+            else if (e->attr.op.operator == NOT){                                                                   //If the operation is NOT   
                 Type tyl = typeOf(e->attr.op.left);                                                                 //Get the type of the left operand
                 if (tyl == TY_BOOL){                                                                                //If the left operand is a boolean
                     return(TY_BOOL);                                                                                //Return the type TY_BOOL
                 }
             }
-            else if (e->attr.op.operator == EQUAL || e->attr.op.operator == NEQUAL){                                //If the operation is a  == or <>
+            else if (e->attr.op.operator == EQUAL || e->attr.op.operator == NEQUAL){                                //If the operation is a = or <>
                 Type tyl = typeOf(e->attr.op.left);                                                                 //Get the type of the left operand
                 Type tyr = typeOf(e->attr.op.right);                                                                //Get the type of the right operand
                 if (tyl == tyr){                                                                                    //If the left and right operands are the same type
@@ -65,7 +65,7 @@ Type typeOf(Expr *e){
                 }
             }
         }
-        fprintf(stderr, "Error: TypeMismatch.\n");                                                                  //Error otherwise
+        fprintf(stderr, "Error: TypeMismatch.\n");                                                                  //No rules reached, Error 
         exit(EXIT_FAILURE);
     case E_STRING :                                                                                                 //If string expression
         return(TY_STRING);                                                                                          //Return the type TY_STRING

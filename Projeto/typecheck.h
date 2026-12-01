@@ -7,6 +7,6 @@
 
 
 
-Type typeOf(Expr *e);                        //Returns the type of an expression, or -1 if the expression is invalid
+Type typeOf(Expr *e);                        //Returns the type of an expression, Exits with an error on a type mismatch, returns -1 only for an unknown node.
 
 #endif
