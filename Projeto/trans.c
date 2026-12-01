@@ -202,3 +202,17 @@ void transCond(Expr *e, int labelt, int labelf){
 
     }
 }
+
+
+void transDecls(void) {
+  for (int i = 0; i < decls.count; i++) {
+    Decl d = decls.items[i];
+    if (symtab_lookup(d.name) != -1) {
+            fprintf(stderr, "Error: %s already declared.\n", d.name);
+            exit(EXIT_FAILURE); 
+        }
+    int t = newTemp();           
+    symtab_insert(d.name, t, d.type);
+    emit_movei(t, 0); 
+  }
+}

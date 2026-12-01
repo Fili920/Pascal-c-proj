@@ -3,6 +3,8 @@
 #ifndef __ast_h__
 #define __ast_h__
 
+#include "symtab.h"
+
 // AST for expressions
 struct _Expr {
   enum { 
@@ -67,6 +69,16 @@ struct _Cmd{
 
 typedef struct _Cmd Cmd;
 
+
+typedef struct {
+   char *name;
+    Type type;
+   } Decl;
+typedef struct {
+   Decl *items;
+    int count; 
+  } DeclList;
+extern DeclList decls;
 
 Expr* ast_integer(int v);
 Expr* ast_operation(int operator, Expr* left, Expr* right);

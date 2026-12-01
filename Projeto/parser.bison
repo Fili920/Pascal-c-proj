@@ -35,6 +35,9 @@
   DO
   ATRI
   BOOL
+  VAR
+  TYINT
+  TYBOOL
 
 // Operator associativity & precedence 
 
@@ -72,6 +75,7 @@
 %type <cmdValue> cmd_list
 %type <cmdValue> write_args
 %type <exprValue> arg
+%type <intValue> type
 
 // Use "%code requires" to make declarations go
 // into both parser.c and parser.h
@@ -89,7 +93,18 @@ extern Cmd* root;
 }
 
 %%
-program: block DOT { root = $1;}
+program: var_decl block DOT { root = $1;}
+
+var_decl: /*Empty*/ | VAR decl_list;
+
+decl_list: decl | decl_list decl;
+
+decl: id_list COLON type SEMICOLON {ast_add_decl($3);};
+id_list: 
+  id  {ast_add_waiting_type($1);};
+  | id_list COMMA id {ast_add_waiting_type($3);};
+
+type: TYINT {$$ = TY_INT; } | TYBOOL { $$ = TY_BOOL; } ;
 
 block: 
   BEGINPROG cmd_list SEMICOLON ENDPROG{

@@ -55,6 +55,10 @@ int yyline = 1;
 "true" { yylval.intValue = 1; return BOOL;}
 "false" { yylval.intValue = 0; return BOOL;}
 
+"var"     { return VAR; }
+"integer" { return TYINT; }
+"boolean" { return TYBOOL; }
+
 [0-9]+ { 
    yylval.intValue = atoi(yytext);
    return INT; 

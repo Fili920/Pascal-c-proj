@@ -125,7 +125,13 @@ Cmd* ast_read(char* var) {
   return node;
 }
 
+Cmd* ast_add_waiting_type(Cmd* decl, Type type) {
+  //TODO
+}
 
+cmd* ast_add_decl(Cmd* decl, char* name) {
+  //TODO
+}
 
 
 /* -----/----- AST printing ---------- */
