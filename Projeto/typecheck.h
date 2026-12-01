@@ -7,6 +7,6 @@
 
 
 
-Type typeOf(Expr *e);
+Type typeOf(Expr *e);                        //Returns the type of an expression, or -1 if the expression is invalid
 
 #endif
