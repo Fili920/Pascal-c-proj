@@ -6,7 +6,7 @@
 
 
 
-void gen_mips(FILE *out);
+void gen_mips(FILE *out);                   //Generates the mips file from the three-adress code
 
 
 #endif
